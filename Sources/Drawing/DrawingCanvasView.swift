@@ -143,7 +143,7 @@ final class DrawingCanvasViewWrapper: NSView {
     override func mouseDown(with event: NSEvent) {
         guard !isPassthroughMode else { return }
         
-        let location = convertToDrawingCoordinates(event.locationInWindow)
+        let location = convert(event.locationInWindow, from: nil)
         
         if drawingManager.currentTool == .eraser {
             drawingManager.eraseElements(at: location)
@@ -156,7 +156,7 @@ final class DrawingCanvasViewWrapper: NSView {
     override func mouseDragged(with event: NSEvent) {
         guard !isPassthroughMode else { return }
         
-        let location = convertToDrawingCoordinates(event.locationInWindow)
+        let location = convert(event.locationInWindow, from: nil)
         
         if drawingManager.currentTool == .eraser {
             drawingManager.eraseElements(at: location)
@@ -173,7 +173,7 @@ final class DrawingCanvasViewWrapper: NSView {
     override func mouseUp(with event: NSEvent) {
         guard !isPassthroughMode else { return }
         
-        let location = convertToDrawingCoordinates(event.locationInWindow)
+        let location = convert(event.locationInWindow, from: nil)
         
         if drawingManager.currentTool != .eraser && drawingManager.currentTool != .laserPointer {
             drawingManager.continueStroke(to: location)
@@ -182,11 +182,12 @@ final class DrawingCanvasViewWrapper: NSView {
         needsDisplay = true
     }
     
-    private func convertToDrawingCoordinates(_ point: CGPoint) -> CGPoint {
-        // Convert from window coordinates to drawing coordinates
-        // Window origin is top-left, drawing uses bottom-left origin
-        let windowPoint = convert(point, from: nil)
-        return CGPoint(x: windowPoint.x, y: bounds.height - windowPoint.y)
+    override func hitTest(_ point: CGPoint) -> NSView? {
+        // In passthrough mode, let clicks pass through to underlying apps
+        if isPassthroughMode {
+            return nil
+        }
+        return super.hitTest(point)
     }
     
     #if os(macOS)
