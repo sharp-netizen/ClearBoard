@@ -141,7 +141,9 @@ final class OverlayEngine: NSObject, ObservableObject {
             
             // Toolbar in top-right corner
             toolbarHost.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 20),
-            toolbarHost.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -20)
+            toolbarHost.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -20),
+            toolbarHost.widthAnchor.constraint(greaterThanOrEqualToConstant: 300),
+            toolbarHost.heightAnchor.constraint(equalToConstant: 48)
         ])
         
         // Store toolbar reference for hit testing

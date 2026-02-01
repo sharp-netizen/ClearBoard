@@ -116,12 +116,6 @@ final class ToolbarHost: NSView {
         closeButton.isBordered = false
         closeButton.contentTintColor = .secondaryLabelColor
         containerView.addSubview(closeButton)
-        
-        // Set frame
-        let totalWidth = currentX + buttonSize + 12
-        let totalHeight: CGFloat = 48
-        frame = NSRect(x: 0, y: 0, width: totalWidth, height: totalHeight)
-        containerView.frame = bounds
     }
     
     @objc private func cycleTool() {
