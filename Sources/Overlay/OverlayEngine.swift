@@ -26,6 +26,21 @@ final class ToolbarContainerView: NSView {
     }
 }
 
+// MARK: - Overlay Window
+final class OverlayWindow: NSWindow {
+    override init(contentRect: NSRect, styleMask: NSWindow.StyleMask, backing: NSWindow.BackingStoreType, defer flag: Bool) {
+        super.init(contentRect: contentRect, styleMask: styleMask, backing: backing, defer: flag)
+        
+        self.isOpaque = false
+        self.backgroundColor = .clear
+        self.hasShadow = false
+        self.isMovableByWindowBackground = false
+    }
+    
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { true }
+}
+
 // MARK: - macOS Implementation
 #if os(macOS)
 import AppKit
@@ -71,6 +86,11 @@ final class OverlayEngine: NSObject, ObservableObject {
             canvasView.isPassthroughMode = isPassthrough
         }
         overlayWindow?.alphaValue = isPassthrough ? 0.3 : 1.0
+        if isPassthrough {
+            overlayWindow?.orderBack(nil)
+        } else {
+            overlayWindow?.orderFrontRegardless()
+        }
     }
     
     private func setupStatusBar() {
@@ -89,7 +109,7 @@ final class OverlayEngine: NSObject, ObservableObject {
     private func createOverlayWindow() {
         let contentRect = NSScreen.main?.frame ?? .zero
         
-        let window = NSWindow(
+        let window = OverlayWindow(
             contentRect: contentRect,
             styleMask: [.borderless],
             backing: .buffered,
@@ -122,11 +142,11 @@ final class OverlayEngine: NSObject, ObservableObject {
         containerView.addSubview(toolbarView)
         
         // Add label
-        let label = NSTextField(labelWithString: "ClearBoard - Draw on screen")
-        label.frame = NSRect(x: 0, y: 75, width: contentRect.width, height: 20)
-        label.textColor = NSColor.white.withAlphaComponent(0.5)
+        let label = NSTextField(labelWithString: "ClearBoard - Draw on screen | Cmd+Z=Undo | Cmd+Shift+Z=Redo | Esc=End")
+        label.frame = NSRect(x: 0, y: 25, width: contentRect.width, height: 20)
+        label.textColor = NSColor.white.withAlphaComponent(0.6)
         label.alignment = .center
-        label.font = NSFont.systemFont(ofSize: 12)
+        label.font = NSFont.systemFont(ofSize: 11)
         containerView.addSubview(label)
         
         // Add toolbar buttons
