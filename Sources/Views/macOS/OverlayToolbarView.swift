@@ -15,15 +15,20 @@ final class OverlayToolbarController: NSViewController {
     }
     
     private func setupToolbar() {
-        let hostingView = NSHostingView(rootView: OverlayToolbarView())
-        toolbarView.addSubview(hostingView)
+        let toolbarSwiftUIView = OverlayToolbarView()
+            .environmentObject(DrawingManager.shared)
+            .environmentObject(OverlayEngine.shared)
+            .environmentObject(ExportManager.shared)
+        
+        let hostingView = NSHostingView(rootView: toolbarSwiftUIView)
+        self.view.addSubview(hostingView)
         hostingView.translatesAutoresizingMaskIntoConstraints = false
         
         NSLayoutConstraint.activate([
-            hostingView.topAnchor.constraint(equalTo: toolbarView.topAnchor),
-            hostingView.leadingAnchor.constraint(equalTo: toolbarView.leadingAnchor),
-            hostingView.trailingAnchor.constraint(equalTo: toolbarView.trailingAnchor),
-            hostingView.bottomAnchor.constraint(equalTo: toolbarView.bottomAnchor)
+            hostingView.topAnchor.constraint(equalTo: self.view.topAnchor),
+            hostingView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
+            hostingView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
+            hostingView.bottomAnchor.constraint(equalTo: self.view.bottomAnchor)
         ])
     }
 }
