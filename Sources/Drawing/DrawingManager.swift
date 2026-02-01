@@ -285,7 +285,7 @@ final class DrawingManager: ObservableObject {
         context.strokeEllipse(in: rect)
     }
     
-    private func smoothPoints(_ points: [CGPoint]) -> [CGPoint] {
+    func smoothPoints(_ points: [CGPoint]) -> [CGPoint] {
         guard points.count > 2 else { return points }
         
         // Simple moving average smoothing
@@ -305,6 +305,17 @@ final class DrawingManager: ObservableObject {
         
         smoothed.append(points.last!)
         return smoothed
+    }
+    
+    // MARK: - Drawing for NSView
+    public func drawElements(in context: CGContext, size: CGSize) {
+        for element in elements {
+            drawElement(element, in: context)
+        }
+        // Draw current element being drawn
+        if let current = currentElement {
+            drawElement(current, in: context)
+        }
     }
 }
 

@@ -95,12 +95,11 @@ final class OverlayEngine: NSObject, ObservableObject {
         containerView.wantsLayer = true
         window.contentView = containerView
         
-        // Create the canvas
-        let canvasView = OverlayCanvasView()
-        let canvasHosting = NSHostingView(rootView: canvasView)
-        canvasHosting.translatesAutoresizingMaskIntoConstraints = false
-        containerView.addSubview(canvasHosting)
-        canvasHostingView = canvasHosting
+        // Create the canvas using DrawingCanvasViewWrapper
+        let canvasView = DrawingCanvasViewWrapper(frame: contentRect)
+        canvasView.translatesAutoresizingMaskIntoConstraints = false
+        containerView.addSubview(canvasView)
+        canvasHostingView = canvasView
         
         // Create the toolbar
         let toolbarHost = ToolbarHost()
@@ -109,17 +108,17 @@ final class OverlayEngine: NSObject, ObservableObject {
         
         NSLayoutConstraint.activate([
             // Canvas fills the entire screen
-            canvasHosting.topAnchor.constraint(equalTo: containerView.topAnchor),
-            canvasHosting.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-            canvasHosting.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
-            canvasHosting.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
+            canvasView.topAnchor.constraint(equalTo: containerView.topAnchor),
+            canvasView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
+            canvasView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
+            canvasView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
             
             // Toolbar in top-right corner
             toolbarHost.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 20),
             toolbarHost.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -20)
         ])
         
-        window.ignoresMouseEvents = false  // Always receive events - control pass-through at view level
+        window.ignoresMouseEvents = false
         window.level = .screenSaver
         window.collectionBehavior = [.canJoinAllSpaces, .stationary]
         window.isReleasedWhenClosed = false
