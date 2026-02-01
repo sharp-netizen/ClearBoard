@@ -9,6 +9,23 @@ protocol OverlayEngineProtocol: AnyObject {
     func toggle()
 }
 
+// MARK: - Toolbar Container (for hitTest)
+final class ToolbarContainerView: NSView {
+    weak var toolbarView: NSView?
+    
+    override func hitTest(_ point: CGPoint) -> NSView? {
+        // First check if point is in toolbar area
+        if let toolbar = toolbarView {
+            let toolbarPoint = convert(point, to: toolbar)
+            if toolbar.bounds.contains(toolbarPoint) {
+                return toolbar.hitTest(toolbarPoint)
+            }
+        }
+        // Otherwise let canvas handle it
+        return super.hitTest(point)
+    }
+}
+
 // MARK: - macOS Implementation
 #if os(macOS)
 import AppKit
@@ -85,20 +102,21 @@ final class OverlayEngine: NSObject, ObservableObject {
         window.collectionBehavior = [.canJoinAllSpaces, .stationary]
         window.ignoresMouseEvents = false
         
-        // Simple container view
-        let containerView = NSView(frame: contentRect)
+        // Simple container view with hitTest override
+        let containerView = ToolbarContainerView(frame: contentRect)
         window.contentView = containerView
         
-        // Canvas view
+        // Canvas view - bottom layer
         let canvasView = DrawingCanvasViewWrapper(frame: contentRect)
         canvasView.isPassthroughMode = isPassthrough
         containerView.addSubview(canvasView)
         
-        // Simple toolbar at bottom
+        // Simple toolbar at bottom - top layer (receives clicks first)
         let toolbarView = NSView(frame: NSRect(x: (contentRect.width - 400) / 2, y: 40, width: 400, height: 50))
         toolbarView.wantsLayer = true
         toolbarView.layer?.backgroundColor = NSColor(white: 0.1, alpha: 0.9).cgColor
         toolbarView.layer?.cornerRadius = 10
+        containerView.toolbarView = toolbarView
         containerView.addSubview(toolbarView)
         
         // Add toolbar buttons
