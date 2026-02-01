@@ -9,6 +9,30 @@ protocol OverlayEngineProtocol: AnyObject {
     func toggle()
 }
 
+// MARK: - Passthrough Container View
+#if os(macOS)
+final class PassthroughContainerView: NSView {
+    weak var toolbarView: NSView?
+    
+    override func hitTest(_ point: CGPoint) -> NSView? {
+        // In passthrough mode, only allow clicks on the toolbar
+        if let engine = OverlayEngine.shared as? OverlayEngine, engine.isPassthrough {
+            // Check if the point is in the toolbar area
+            if let toolbar = toolbarView {
+                let toolbarPoint = convert(point, to: toolbar)
+                if toolbar.bounds.contains(toolbarPoint) {
+                    return toolbar.hitTest(toolbarPoint)
+                }
+            }
+            // Click is not on toolbar - pass through to apps below
+            return nil
+        }
+        // Normal mode - let canvas handle all events
+        return super.hitTest(point)
+    }
+}
+#endif
+
 // MARK: - macOS Implementation
 #if os(macOS)
 import AppKit
@@ -91,7 +115,7 @@ final class OverlayEngine: NSObject, ObservableObject {
         )
         
         // Create a container view that holds both canvas and toolbar
-        let containerView = NSView(frame: contentRect)
+        let containerView = PassthroughContainerView(frame: contentRect)
         containerView.wantsLayer = true
         window.contentView = containerView
         
@@ -118,6 +142,9 @@ final class OverlayEngine: NSObject, ObservableObject {
             toolbarHost.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -20)
         ])
         
+        // Store toolbar reference for hit testing
+        (containerView as? PassthroughContainerView)?.toolbarView = toolbarHost
+        
         window.ignoresMouseEvents = false
         window.level = .screenSaver
         window.collectionBehavior = [.canJoinAllSpaces, .stationary]
@@ -127,8 +154,8 @@ final class OverlayEngine: NSObject, ObservableObject {
     }
     
     private func updatePassthroughState() {
-        // Pass through by disabling hit testing on the canvas view
-        // This allows clicks to pass through to underlying apps while keeping toolbar clickable
+        // Pass through by allowing events to pass through canvas to underlying apps
+        // Toolbar remains clickable via custom hitTest in PassthroughContainerView
         if let canvasView = canvasHostingView as? DrawingCanvasViewWrapper {
             canvasView.isPassthroughMode = isPassthrough
         }
