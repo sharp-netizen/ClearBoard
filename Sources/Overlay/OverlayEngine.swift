@@ -129,22 +129,14 @@ final class OverlayEngine: NSObject, ObservableObject {
         
         // Create the toolbar
         let toolbarHost = ToolbarHost()
+        toolbarHost.frame = NSRect(
+            x: contentRect.width - 400,  // Position from right edge
+            y: contentRect.height - 70,  // Position from top
+            width: 300,
+            height: 48
+        )
         containerView.addSubview(toolbarHost)
-        toolbarHost.translatesAutoresizingMaskIntoConstraints = false
-        
-        NSLayoutConstraint.activate([
-            // Canvas fills the entire screen
-            canvasView.topAnchor.constraint(equalTo: containerView.topAnchor),
-            canvasView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-            canvasView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
-            canvasView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
-            
-            // Toolbar in top-right corner
-            toolbarHost.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 20),
-            toolbarHost.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -20),
-            toolbarHost.widthAnchor.constraint(greaterThanOrEqualToConstant: 300),
-            toolbarHost.heightAnchor.constraint(equalToConstant: 48)
-        ])
+        canvasHostingView = canvasView
         
         // Store toolbar reference for hit testing
         (containerView as? PassthroughContainerView)?.toolbarView = toolbarHost
