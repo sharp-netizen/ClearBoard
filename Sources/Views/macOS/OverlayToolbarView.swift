@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Simple Toolbar Host (No View Controller recursion issues)
 final class ToolbarHost: NSView {
-    private var hostingView: NSHostingView<OverlayToolbarView>?
+    private var hostingView: NSView?
     
     init() {
         super.init(frame: .zero)

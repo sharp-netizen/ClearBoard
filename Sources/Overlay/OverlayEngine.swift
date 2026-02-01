@@ -23,6 +23,7 @@ final class OverlayEngine: NSObject, ObservableObject {
     private var windowController: NSWindowController?
     private var statusItem: NSStatusItem?
     private var cancellables = Set<AnyCancellable>()
+    private var canvasHostingView: NSView?
     
     private override init() {
         super.init()
@@ -99,6 +100,7 @@ final class OverlayEngine: NSObject, ObservableObject {
         let canvasHosting = NSHostingView(rootView: canvasView)
         canvasHosting.translatesAutoresizingMaskIntoConstraints = false
         containerView.addSubview(canvasHosting)
+        canvasHostingView = canvasHosting
         
         // Create the toolbar
         let toolbarHost = ToolbarHost()
@@ -117,7 +119,7 @@ final class OverlayEngine: NSObject, ObservableObject {
             toolbarHost.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -20)
         ])
         
-        window.ignoresMouseEvents = isPassthrough
+        window.ignoresMouseEvents = false  // Always receive events - control pass-through at view level
         window.level = .screenSaver
         window.collectionBehavior = [.canJoinAllSpaces, .stationary]
         window.isReleasedWhenClosed = false
@@ -126,9 +128,11 @@ final class OverlayEngine: NSObject, ObservableObject {
     }
     
     private func updatePassthroughState() {
-        overlayWindow?.ignoresMouseEvents = isPassthrough
+        // Pass through by disabling hit testing on the canvas view
+        // This allows clicks to pass through to underlying apps while keeping toolbar clickable
+        canvasHostingView?.isHidden = isPassthrough
         
-        // Visual feedback for passthrough mode
+        // Visual feedback
         if isPassthrough {
             overlayWindow?.alphaValue = 0.95
         } else {
