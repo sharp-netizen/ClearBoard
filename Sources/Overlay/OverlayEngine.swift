@@ -16,11 +16,12 @@ final class PassthroughContainerView: NSView {
     var isPassthroughMode = false
     
     override func hitTest(_ point: CGPoint) -> NSView? {
-        // In passthrough mode, only allow clicks on the toolbar
+        // In passthrough mode, only allow clicks on the toolbar area
         if isPassthroughMode {
-            // Check if the point is in the toolbar area
             if let toolbar = toolbarView {
+                // Convert point to toolbar's coordinate system
                 let toolbarPoint = convert(point, to: toolbar)
+                // Check if point is within toolbar bounds
                 if toolbar.bounds.contains(toolbarPoint) {
                     return toolbar.hitTest(toolbarPoint)
                 }
