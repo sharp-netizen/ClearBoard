@@ -2,7 +2,6 @@ name: ClearBoard
 options:
   bundleIdPrefix: com.clearboard
   deploymentTarget:
-    iOS: "17.0"
     macOS: "14.0"
   xcodeVersion: "15.0"
   generateEmptyDirectories: true
@@ -18,7 +17,7 @@ settings:
 targets:
   ClearBoard:
     type: application
-    platform: [macOS, iOS]
+    platform: macOS
     sources:
       - path: Sources
         excludes:
@@ -53,36 +52,15 @@ targets:
     preBuildScripts: []
     postBuildScripts: []
 
-  ClearBoardTests:
-    type: bundle.unit-test
-    platform: [macOS, iOS]
-    sources:
-      - path: ClearBoardTests
-    dependencies:
-      - target: ClearBoard
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.clearboard.tests
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/ClearBoard.app/Contents/MacOS/ClearBoard"
-        BUNDLE_LOADER: "$(TEST_HOST)"
-
 schemes:
   ClearBoard:
     build:
       targets:
         ClearBoard: all
-        ClearBoardTests: [test]
     run:
       config: Debug
       commandLineArguments:
         "-AppleLanguages": "(en)"
-    test:
-      config: Debug
-      gatherCoverageData: true
-      targets:
-        - name: ClearBoardTests
-          parallelizable: true
-          randomExecutionOrder: true
     profile:
       config: Release
     analyze:

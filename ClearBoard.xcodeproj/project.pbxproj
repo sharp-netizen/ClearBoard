@@ -1,0 +1,421 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		2C5DBE5A0B5D027978C4704B /* ClearBoardApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3BA77560F06AD3820DF701B /* ClearBoardApp.swift */; };
+		34A41BDE8855169AEB15A246 /* OverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8F60E07B17EAA204EA44885 /* OverlayView.swift */; };
+		35AE341AF8824DA4E112C884 /* OverlayEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 631968DE185ACB6D59BF52EC /* OverlayEngine.swift */; };
+		391048F2205035AC5D56A81B /* ExportManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18705E7BCB9DB1A8511944E3 /* ExportManager.swift */; };
+		8BB044AAE4B8FA54F0D20B7A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 25F288AA43BECA6DB49F959D /* Assets.xcassets */; };
+		94DBA2FEBACCBB5D8EAE1067 /* HotkeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F37DE7167C9D050DC3BAAD2 /* HotkeyManager.swift */; };
+		9740C29112C0D6C3EEFA3E13 /* OverlayToolbarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76504412AF6B8CFD026275F /* OverlayToolbarView.swift */; };
+		D8E342A5DA45FF5FC984105A /* SettingsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD6AD4C965D6CC97BFB77CD1 /* SettingsManager.swift */; };
+		DA04305F2C492DB1F7472CAF /* DrawingCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB49D03611B54BE7E479BF1E /* DrawingCanvasView.swift */; };
+		ED17132FF295FE9F82F8C94C /* DrawingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92D53E3EB5870604AD6EF9DD /* DrawingManager.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		18705E7BCB9DB1A8511944E3 /* ExportManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportManager.swift; sourceTree = "<group>"; };
+		25F288AA43BECA6DB49F959D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		3A4584F7B4543E378B3966F3 /* ClearBoard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ClearBoard.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		59557F1584AEED6DD5F78968 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		631968DE185ACB6D59BF52EC /* OverlayEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayEngine.swift; sourceTree = "<group>"; };
+		7F37DE7167C9D050DC3BAAD2 /* HotkeyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyManager.swift; sourceTree = "<group>"; };
+		92D53E3EB5870604AD6EF9DD /* DrawingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingManager.swift; sourceTree = "<group>"; };
+		BD6AD4C965D6CC97BFB77CD1 /* SettingsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsManager.swift; sourceTree = "<group>"; };
+		C8F60E07B17EAA204EA44885 /* OverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayView.swift; sourceTree = "<group>"; };
+		D3BA77560F06AD3820DF701B /* ClearBoardApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClearBoardApp.swift; sourceTree = "<group>"; };
+		D76504412AF6B8CFD026275F /* OverlayToolbarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayToolbarView.swift; sourceTree = "<group>"; };
+		D97F73D7098B80EA5E540490 /* ClearBoard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ClearBoard.entitlements; sourceTree = "<group>"; };
+		DB49D03611B54BE7E479BF1E /* DrawingCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingCanvasView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		08EC1072C186BC02ACD61DF8 /* Overlay */ = {
+			isa = PBXGroup;
+			children = (
+				7F37DE7167C9D050DC3BAAD2 /* HotkeyManager.swift */,
+				631968DE185ACB6D59BF52EC /* OverlayEngine.swift */,
+			);
+			path = Overlay;
+			sourceTree = "<group>";
+		};
+		3CB157B0D9A89304B75E737E /* iPadOS */ = {
+			isa = PBXGroup;
+			children = (
+				C8F60E07B17EAA204EA44885 /* OverlayView.swift */,
+			);
+			path = iPadOS;
+			sourceTree = "<group>";
+		};
+		4562CD0937E6FBD3BD30C3EB /* Export */ = {
+			isa = PBXGroup;
+			children = (
+				18705E7BCB9DB1A8511944E3 /* ExportManager.swift */,
+			);
+			path = Export;
+			sourceTree = "<group>";
+		};
+		585325459653BC2446F625B7 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				CDC9332AD6D3054F23372238 /* App */,
+				790E390D8BFC7BE57A131C0A /* Drawing */,
+				4562CD0937E6FBD3BD30C3EB /* Export */,
+				08EC1072C186BC02ACD61DF8 /* Overlay */,
+				FDBD988350336971C77B990E /* Shared */,
+				D236213F5896A8CCBE647906 /* Views */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		790E390D8BFC7BE57A131C0A /* Drawing */ = {
+			isa = PBXGroup;
+			children = (
+				DB49D03611B54BE7E479BF1E /* DrawingCanvasView.swift */,
+				92D53E3EB5870604AD6EF9DD /* DrawingManager.swift */,
+			);
+			path = Drawing;
+			sourceTree = "<group>";
+		};
+		812A5C0EAB8C9E63D2541FC5 = {
+			isa = PBXGroup;
+			children = (
+				AF012EFA4817202926C3F094 /* Resources */,
+				585325459653BC2446F625B7 /* Sources */,
+				F720B267975975EA69883CA6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		9DAE8C958130AC0D4742AAA9 /* macOS */ = {
+			isa = PBXGroup;
+			children = (
+				D76504412AF6B8CFD026275F /* OverlayToolbarView.swift */,
+			);
+			path = macOS;
+			sourceTree = "<group>";
+		};
+		AF012EFA4817202926C3F094 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				25F288AA43BECA6DB49F959D /* Assets.xcassets */,
+				D97F73D7098B80EA5E540490 /* ClearBoard.entitlements */,
+				59557F1584AEED6DD5F78968 /* Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		CDC9332AD6D3054F23372238 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				D3BA77560F06AD3820DF701B /* ClearBoardApp.swift */,
+				BD6AD4C965D6CC97BFB77CD1 /* SettingsManager.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		D236213F5896A8CCBE647906 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				3CB157B0D9A89304B75E737E /* iPadOS */,
+				9DAE8C958130AC0D4742AAA9 /* macOS */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		F720B267975975EA69883CA6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3A4584F7B4543E378B3966F3 /* ClearBoard.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FDBD988350336971C77B990E /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3410F328D35221D24B3C1573 /* ClearBoard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7DB47600D65A777C6AFB7B8D /* Build configuration list for PBXNativeTarget "ClearBoard" */;
+			buildPhases = (
+				4A3A5CB5897B5ED9D456029A /* Sources */,
+				3468D2E549FA0D4962480219 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ClearBoard;
+			packageProductDependencies = (
+			);
+			productName = ClearBoard;
+			productReference = 3A4584F7B4543E378B3966F3 /* ClearBoard.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A83F5DEB135495792544FAC2 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					3410F328D35221D24B3C1573 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = B0FE2E24E2AD22A47F16FBAA /* Build configuration list for PBXProject "ClearBoard" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 812A5C0EAB8C9E63D2541FC5;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3410F328D35221D24B3C1573 /* ClearBoard */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3468D2E549FA0D4962480219 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8BB044AAE4B8FA54F0D20B7A /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4A3A5CB5897B5ED9D456029A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2C5DBE5A0B5D027978C4704B /* ClearBoardApp.swift in Sources */,
+				DA04305F2C492DB1F7472CAF /* DrawingCanvasView.swift in Sources */,
+				ED17132FF295FE9F82F8C94C /* DrawingManager.swift in Sources */,
+				391048F2205035AC5D56A81B /* ExportManager.swift in Sources */,
+				94DBA2FEBACCBB5D8EAE1067 /* HotkeyManager.swift in Sources */,
+				35AE341AF8824DA4E112C884 /* OverlayEngine.swift in Sources */,
+				9740C29112C0D6C3EEFA3E13 /* OverlayToolbarView.swift in Sources */,
+				34A41BDE8855169AEB15A246 /* OverlayView.swift in Sources */,
+				D8E342A5DA45FF5FC984105A /* SettingsManager.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		3A160DA55976FBC94693A0F1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		60FA5EF1964F066DB9EF7F72 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Resources/ClearBoard.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.clearboard.app;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		99CCE9FCF21EC980F02ECE1F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Resources/ClearBoard.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.clearboard.app;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		D67E30E1BD5EB8CEDCAD1FAB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7DB47600D65A777C6AFB7B8D /* Build configuration list for PBXNativeTarget "ClearBoard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				60FA5EF1964F066DB9EF7F72 /* Debug */,
+				99CCE9FCF21EC980F02ECE1F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B0FE2E24E2AD22A47F16FBAA /* Build configuration list for PBXProject "ClearBoard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D67E30E1BD5EB8CEDCAD1FAB /* Debug */,
+				3A160DA55976FBC94693A0F1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A83F5DEB135495792544FAC2 /* Project object */;
+}
