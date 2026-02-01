@@ -89,8 +89,33 @@ final class OverlayEngine: NSObject, ObservableObject {
             defer: true
         )
         
-        let hostingView = NSHostingView(rootView: OverlayCanvasView())
-        window.contentView = hostingView
+        // Create a container view that holds both canvas and toolbar
+        let containerView = NSView(frame: contentRect)
+        containerView.wantsLayer = true
+        window.contentView = containerView
+        
+        // Create the canvas
+        let canvasView = OverlayCanvasView()
+        let canvasHosting = NSHostingView(rootView: canvasView)
+        canvasHosting.translatesAutoresizingMaskIntoConstraints = false
+        containerView.addSubview(canvasHosting)
+        
+        // Create the toolbar
+        let toolbarVC = OverlayToolbarController()
+        containerView.addSubview(toolbarVC.view)
+        toolbarVC.view.translatesAutoresizingMaskIntoConstraints = false
+        
+        NSLayoutConstraint.activate([
+            // Canvas fills the entire screen
+            canvasHosting.topAnchor.constraint(equalTo: containerView.topAnchor),
+            canvasHosting.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
+            canvasHosting.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
+            canvasHosting.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
+            
+            // Toolbar in top-right corner
+            toolbarVC.view.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 20),
+            toolbarVC.view.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -20)
+        ])
         
         window.ignoresMouseEvents = isPassthrough
         window.level = .screenSaver
@@ -98,15 +123,6 @@ final class OverlayEngine: NSObject, ObservableObject {
         window.isReleasedWhenClosed = false
         
         overlayWindow = window
-        
-        // Create toolbar controller
-        let toolbarVC = OverlayToolbarController()
-        window.contentView?.addSubview(toolbarVC.view)
-        toolbarVC.view.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            toolbarVC.view.topAnchor.constraint(equalTo: window.contentView!.topAnchor, constant: 20),
-            toolbarVC.view.trailingAnchor.constraint(equalTo: window.contentView!.trailingAnchor, constant: -20)
-        ])
     }
     
     private func updatePassthroughState() {
