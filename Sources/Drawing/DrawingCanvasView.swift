@@ -294,6 +294,8 @@ struct OverlayCanvasView: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
         let canvas = DrawingCanvasView()
+            .environmentObject(DrawingManager.shared)
+            .environmentObject(OverlayEngine.shared)
         let hostingView = NSHostingView(rootView: canvas)
         
         view.addSubview(hostingView)
