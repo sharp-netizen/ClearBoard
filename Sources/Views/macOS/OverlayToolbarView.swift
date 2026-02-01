@@ -15,7 +15,7 @@ final class OverlayToolbarController: NSViewController {
     }
     
     private func setupToolbar() {
-        let hostingView = NSHostingView(rootContent: OverlayToolbarView())
+        let hostingView = NSHostingView(rootView: OverlayToolbarView())
         toolbarView.addSubview(hostingView)
         hostingView.translatesAutoresizingMaskIntoConstraints = false
         
@@ -162,7 +162,7 @@ struct ColorPickerButton: View {
             Divider()
             
             // Quick palette
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 8) {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
                 ForEach(palette, id: \.self) { color in
                     Button(action: { selectColor(color) }) {
                         Circle()
@@ -192,7 +192,7 @@ struct ColorPickerButton: View {
     @State private var customColor: Color = .blue
     
     private func selectColor(_ color: Color) {
-        drawingManager.strokeSettings.color = CGColor(color)
+        drawingManager.strokeSettings.color = NSColor(color).cgColor
     }
 }
 

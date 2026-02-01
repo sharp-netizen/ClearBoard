@@ -3,7 +3,7 @@ import Combine
 import PencilKit
 
 // MARK: - Tool Types
-enum ToolType: String, CaseIterable, Identifiable {
+enum ToolType: String, CaseIterable, Identifiable, Codable {
     case pen
     case highlighter
     case marker
@@ -153,22 +153,40 @@ final class DrawingManager: ObservableObject {
     
     // MARK: - Export
     func exportAsImage(size: CGSize, backgroundImage: CGImage? = nil) -> CGImage {
+        #if os(iOS)
         let renderer = UIGraphicsImageRenderer(size: size)
-        
         return renderer.image { context in
-            // Draw background
             if let bgImage = backgroundImage {
                 context.cgContext.draw(bgImage, in: CGRect(origin: .zero, size: size))
             } else {
                 context.cgContext.setFillColor(CGColor.clear)
                 context.cgContext.fill(CGRect(origin: .zero, size: size))
             }
-            
-            // Draw all elements
             for element in elements {
                 drawElement(element, in: context.cgContext)
             }
         }
+        #else
+        guard let context = CGContext(data: nil, width: Int(size.width), height: Int(size.height), 
+                                      bitsPerComponent: 8, bytesPerRow: Int(size.width) * 4,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue)) else {
+            return backgroundImage ?? CGImage.createPlaceholder(width: Int(size.width), height: Int(size.height))
+        }
+        context.translateBy(x: 0, y: size.height)
+        context.scaleBy(x: 1, y: -1)
+        
+        if let bgImage = backgroundImage {
+            context.draw(bgImage, in: CGRect(origin: .zero, size: size))
+        } else {
+            context.setFillColor(CGColor.clear)
+            context.fill(CGRect(origin: .zero, size: size))
+        }
+        for element in elements {
+            drawElement(element, in: context)
+        }
+        return context.makeImage() ?? CGImage.createPlaceholder(width: Int(size.width), height: Int(size.height))
+        #endif
     }
     
     // MARK: - Private Helpers
@@ -287,5 +305,18 @@ final class DrawingManager: ObservableObject {
         
         smoothed.append(points.last!)
         return smoothed
+    }
+}
+
+// MARK: - CGImage Extension
+extension CGImage {
+    static func createPlaceholder(width: Int, height: Int) -> CGImage {
+        let context = CGContext(data: nil, width: width, height: height,
+                               bitsPerComponent: 8, bytesPerRow: width * 4,
+                               space: CGColorSpaceCreateDeviceRGB(),
+                               bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        context.setFillColor(CGColor.clear)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        return context.makeImage()!
     }
 }

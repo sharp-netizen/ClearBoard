@@ -39,11 +39,6 @@ struct DrawingCanvasView: View {
             .frame(width: geometry.size.width, height: geometry.size.height)
             #if os(iOS)
             .gesture(drawingGesture)
-            #else
-            .onMouseMove(perform: handleMouseMove)
-            .onMouseDown(perform: handleMouseDown)
-            .onMouseUp(perform: handleMouseUp)
-            .onKeyDown(handleKeyDown)
             #endif
         }
     }
@@ -249,7 +244,7 @@ struct LaserPointerView: View {
                     .red.opacity(0.4),
                     .red.opacity(0.0)
                 ]),
-                center: manager.position,
+                center: UnitPoint(x: manager.position.x / size.width, y: manager.position.y / size.height),
                 startRadius: 5,
                 endRadius: 40
             )
@@ -299,7 +294,7 @@ struct OverlayCanvasView: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
         let canvas = DrawingCanvasView()
-        let hostingView = NSHostingView(rootContent: canvas)
+        let hostingView = NSHostingView(rootView: canvas)
         
         view.addSubview(hostingView)
         hostingView.translatesAutoresizingMaskIntoConstraints = false

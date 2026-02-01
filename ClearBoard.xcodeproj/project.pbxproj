@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		2C5DBE5A0B5D027978C4704B /* ClearBoardApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3BA77560F06AD3820DF701B /* ClearBoardApp.swift */; };
-		34A41BDE8855169AEB15A246 /* OverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8F60E07B17EAA204EA44885 /* OverlayView.swift */; };
 		35AE341AF8824DA4E112C884 /* OverlayEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 631968DE185ACB6D59BF52EC /* OverlayEngine.swift */; };
 		391048F2205035AC5D56A81B /* ExportManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18705E7BCB9DB1A8511944E3 /* ExportManager.swift */; };
 		8BB044AAE4B8FA54F0D20B7A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 25F288AA43BECA6DB49F959D /* Assets.xcassets */; };
@@ -28,7 +27,6 @@
 		7F37DE7167C9D050DC3BAAD2 /* HotkeyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyManager.swift; sourceTree = "<group>"; };
 		92D53E3EB5870604AD6EF9DD /* DrawingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingManager.swift; sourceTree = "<group>"; };
 		BD6AD4C965D6CC97BFB77CD1 /* SettingsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsManager.swift; sourceTree = "<group>"; };
-		C8F60E07B17EAA204EA44885 /* OverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayView.swift; sourceTree = "<group>"; };
 		D3BA77560F06AD3820DF701B /* ClearBoardApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClearBoardApp.swift; sourceTree = "<group>"; };
 		D76504412AF6B8CFD026275F /* OverlayToolbarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayToolbarView.swift; sourceTree = "<group>"; };
 		D97F73D7098B80EA5E540490 /* ClearBoard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ClearBoard.entitlements; sourceTree = "<group>"; };
@@ -43,14 +41,6 @@
 				631968DE185ACB6D59BF52EC /* OverlayEngine.swift */,
 			);
 			path = Overlay;
-			sourceTree = "<group>";
-		};
-		3CB157B0D9A89304B75E737E /* iPadOS */ = {
-			isa = PBXGroup;
-			children = (
-				C8F60E07B17EAA204EA44885 /* OverlayView.swift */,
-			);
-			path = iPadOS;
 			sourceTree = "<group>";
 		};
 		4562CD0937E6FBD3BD30C3EB /* Export */ = {
@@ -122,7 +112,6 @@
 		D236213F5896A8CCBE647906 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				3CB157B0D9A89304B75E737E /* iPadOS */,
 				9DAE8C958130AC0D4742AAA9 /* macOS */,
 			);
 			path = Views;
@@ -221,7 +210,6 @@
 				94DBA2FEBACCBB5D8EAE1067 /* HotkeyManager.swift in Sources */,
 				35AE341AF8824DA4E112C884 /* OverlayEngine.swift in Sources */,
 				9740C29112C0D6C3EEFA3E13 /* OverlayToolbarView.swift in Sources */,
-				34A41BDE8855169AEB15A246 /* OverlayView.swift in Sources */,
 				D8E342A5DA45FF5FC984105A /* SettingsManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -293,9 +281,12 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
 				CODE_SIGN_ENTITLEMENTS = Resources/ClearBoard.entitlements;
+				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
 				INFOPLIST_FILE = Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

@@ -123,15 +123,16 @@ final class ExportManager: ObservableObject {
     
     // MARK: - Private Methods
     private func captureScreen() -> CGImage? {
-        let displayCount = CGGetActiveDisplayList(10, nil, nil)
-        var activeDisplays = [CGDirectDisplayID](repeating: 0, count: Int(displayCount))
+        var displayCount: UInt32 = 0
+        CGGetActiveDisplayList(0, nil, &displayCount)
         
+        var activeDisplays = [CGDirectDisplayID](repeating: 0, count: Int(displayCount))
         CGGetActiveDisplayList(displayCount, &activeDisplays, nil)
         
         guard let mainDisplay = activeDisplays.first else { return nil }
         
         let screenRect = CGDisplayBounds(mainDisplay)
-        let image = CGDisplayCreateImage(mainDisplay, rect: screenRect)
+        guard let image = CGDisplayCreateImage(mainDisplay, rect: screenRect) else { return nil }
         
         return image
     }
@@ -146,10 +147,9 @@ final class ExportManager: ObservableObject {
             size = CGSize(width: screenSize.width * scale, height: screenSize.height * scale)
         }
         
+        #if os(iOS)
         let renderer = UIGraphicsImageRenderer(size: size)
-        
         return renderer.image { context in
-            // Draw background
             if let screenshot = screenshot {
                 context.cgContext.scaleBy(x: scale, y: scale)
                 let rect = CGRect(origin: .zero, size: CGSize(
@@ -158,13 +158,39 @@ final class ExportManager: ObservableObject {
                 ))
                 context.cgContext.draw(screenshot, in: rect)
             } else {
-                settings.backgroundColor.setFill()
+                UIColor(settings.backgroundColor).setFill()
                 context.fill(CGRect(origin: .zero, size: size))
             }
-            
-            // Draw annotations
             DrawingManager.shared.render(in: context.cgContext)
         }
+        #else
+        guard let context = CGContext(data: nil, width: Int(size.width), height: Int(size.height),
+                                      bitsPerComponent: 8, bytesPerRow: Int(size.width) * 4,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+            return screenshot ?? CGImage.createPlaceholder(width: Int(size.width), height: Int(size.height))
+        }
+        
+        context.translateBy(x: 0, y: size.height)
+        context.scaleBy(x: scale, y: -scale)
+        
+        if let screenshot = screenshot {
+            let rect = CGRect(origin: .zero, size: CGSize(
+                width: CGFloat(screenshot.width) / scale,
+                height: CGFloat(screenshot.height) / scale
+            ))
+            context.draw(screenshot, in: rect)
+        } else {
+            let nsColor = NSColor(settings.backgroundColor)
+            context.setFillColor(nsColor.cgColor)
+            context.fill(CGRect(origin: .zero, size: CGSize(
+                width: size.width / scale,
+                height: size.height / scale
+            )))
+        }
+        DrawingManager.shared.render(in: context)
+        return context.makeImage() ?? screenshot ?? CGImage.createPlaceholder(width: Int(size.width), height: Int(size.height))
+        #endif
     }
     
     private func exportToFile(image: CGImage, settings: ExportSettings) async throws -> ExportResult {
@@ -223,8 +249,8 @@ final class ExportManager: ObservableObject {
         pdfContext.translateBy(x: 0, y: pageRect.height)
         pdfContext.scaleBy(x: 1/scale, y: -1/scale)
         
-        let uiImage = UIImage(cgImage: image)
-        uiImage.draw(at: .zero)
+        let nsImage = NSImage(cgImage: image, size: .zero)
+        nsImage.draw(in: CGRect(origin: .zero, size: pageRect.size))
         
         pdfContext.endPDFPage()
         pdfContext.closePDF()
@@ -253,10 +279,11 @@ final class ExportManager: ObservableObject {
     private func svgPath(for element: DrawingElement) -> String {
         guard element.points.count > 1 else { return "" }
         
-        let color = UIColor(cgColor: element.settings.color)
-        let red = Int(color.redComponent * 255)
-        let green = Int(color.greenComponent * 255)
-        let blue = Int(color.blueComponent * 255)
+        let color = element.settings.color
+        let components = color.components ?? [0, 0, 0, 1]
+        let red = Int((components.count > 0 ? components[0] : 0) * 255)
+        let green = Int((components.count > 1 ? components[1] : 0) * 255)
+        let blue = Int((components.count > 2 ? components[2] : 0) * 255)
         let opacity = element.settings.opacity
         let strokeWidth = element.settings.width
         
@@ -286,8 +313,8 @@ final class ExportManager: ObservableObject {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.writeObjects([uiImage])
         #else
-        let uiImage = UIImage(c)
-        UIPasteboard.genergImage: imageal.image = uiImage
+        let uiImage = UIImage(cgImage: image)
+        UIPasteboard.general.image = uiImage
         #endif
     }
 }

@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>com.apple.developer.unrestricted-visual-identification</key>
+	<true/>
 	<key>com.apple.security.app-sandbox</key>
 	<true/>
 	<key>com.apple.security.files.user-selected.read-only</key>
@@ -10,10 +12,8 @@
 	<true/>
 	<key>com.apple.security.temporary-exception.mach-lookup.global-name</key>
 	<array>
-		<string>com.apple.WindowServer</string>
-		<string>com.apple.Carbon</string>
+		<string>com.apple.WindowServer.*</string>
+		<string>com.apple.Carbon.*</string>
 	</array>
-	<key>com.apple.developer.unrestricted-visual-identification</key>
-	<true/>
 </dict>
 </plist>

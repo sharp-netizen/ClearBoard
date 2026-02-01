@@ -27,7 +27,10 @@ final class OverlayEngine: NSObject, ObservableObject {
     private override init() {
         super.init()
         setupStatusBar()
-        setupHotkeys()
+        // Defer hotkey setup to avoid recursive lock
+        DispatchQueue.main.async {
+            self.setupHotkeys()
+        }
     }
     
     // MARK: - Public Methods
@@ -86,10 +89,12 @@ final class OverlayEngine: NSObject, ObservableObject {
             defer: true
         )
         
-        window.contentView = NSHostingView(rootContent: OverlayCanvasView())
+        let hostingView = NSHostingView(rootView: OverlayCanvasView())
+        window.contentView = hostingView
+        
         window.ignoresMouseEvents = isPassthrough
         window.level = .screenSaver
-        window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresMinimize]
+        window.collectionBehavior = [.canJoinAllSpaces, .stationary]
         window.isReleasedWhenClosed = false
         
         overlayWindow = window
@@ -101,14 +106,6 @@ final class OverlayEngine: NSObject, ObservableObject {
         NSLayoutConstraint.activate([
             toolbarVC.view.topAnchor.constraint(equalTo: window.contentView!.topAnchor, constant: 20),
             toolbarVC.view.trailingAnchor.constraint(equalTo: window.contentView!.trailingAnchor, constant: -20)
-        ])
-        
-        // Center drawing canvas
-        let canvasView = DrawingCanvasView()
-        window.contentView?.addSubview(canvasView)
-        canvasView.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            canvasView.edgesEqualTo(window.contentView!)
         ])
     }
     

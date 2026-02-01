@@ -1,5 +1,66 @@
 import SwiftUI
 import Combine
+import Carbon
+
+// MARK: - Key Code to String Helper
+private func keyCodeToString(_ keyCode: UInt16) -> String {
+    switch keyCode {
+    case UInt16(kVK_ANSI_A): return "A"
+    case UInt16(kVK_ANSI_B): return "B"
+    case UInt16(kVK_ANSI_C): return "C"
+    case UInt16(kVK_ANSI_D): return "D"
+    case UInt16(kVK_ANSI_E): return "E"
+    case UInt16(kVK_ANSI_F): return "F"
+    case UInt16(kVK_ANSI_G): return "G"
+    case UInt16(kVK_ANSI_H): return "H"
+    case UInt16(kVK_ANSI_I): return "I"
+    case UInt16(kVK_ANSI_J): return "J"
+    case UInt16(kVK_ANSI_K): return "K"
+    case UInt16(kVK_ANSI_L): return "L"
+    case UInt16(kVK_ANSI_M): return "M"
+    case UInt16(kVK_ANSI_N): return "N"
+    case UInt16(kVK_ANSI_O): return "O"
+    case UInt16(kVK_ANSI_P): return "P"
+    case UInt16(kVK_ANSI_Q): return "Q"
+    case UInt16(kVK_ANSI_R): return "R"
+    case UInt16(kVK_ANSI_S): return "S"
+    case UInt16(kVK_ANSI_T): return "T"
+    case UInt16(kVK_ANSI_U): return "U"
+    case UInt16(kVK_ANSI_V): return "V"
+    case UInt16(kVK_ANSI_W): return "W"
+    case UInt16(kVK_ANSI_X): return "X"
+    case UInt16(kVK_ANSI_Y): return "Y"
+    case UInt16(kVK_ANSI_Z): return "Z"
+    case UInt16(kVK_ANSI_0): return "0"
+    case UInt16(kVK_ANSI_1): return "1"
+    case UInt16(kVK_ANSI_2): return "2"
+    case UInt16(kVK_ANSI_3): return "3"
+    case UInt16(kVK_ANSI_4): return "4"
+    case UInt16(kVK_ANSI_5): return "5"
+    case UInt16(kVK_ANSI_6): return "6"
+    case UInt16(kVK_ANSI_7): return "7"
+    case UInt16(kVK_ANSI_8): return "8"
+    case UInt16(kVK_ANSI_9): return "9"
+    case UInt16(kVK_Return): return "↵"
+    case UInt16(kVK_Escape): return "⎋"
+    case UInt16(kVK_Delete): return "⌫"
+    case UInt16(kVK_Tab): return "⇥"
+    case UInt16(kVK_Space): return " "
+    case UInt16(kVK_F1): return "F1"
+    case UInt16(kVK_F2): return "F2"
+    case UInt16(kVK_F3): return "F3"
+    case UInt16(kVK_F4): return "F4"
+    case UInt16(kVK_F5): return "F5"
+    case UInt16(kVK_F6): return "F6"
+    case UInt16(kVK_F7): return "F7"
+    case UInt16(kVK_F8): return "F8"
+    case UInt16(kVK_F9): return "F9"
+    case UInt16(kVK_F10): return "F10"
+    case UInt16(kVK_F11): return "F11"
+    case UInt16(kVK_F12): return "F12"
+    default: return "?"
+    }
+}
 
 // MARK: - Settings Manager
 final class SettingsManager: ObservableObject {
@@ -8,7 +69,7 @@ final class SettingsManager: ObservableObject {
     @Published var hotkeys: HotkeySettings
     @Published var appearance: AppearanceSettings
     @Published var drawing: DrawingSettings
-    @Published var export: ExportSettings
+    @Published var export: AppExportSettings
     
     private let userDefaults: UserDefaults
     private let encoder = JSONEncoder()
@@ -22,7 +83,7 @@ final class SettingsManager: ObservableObject {
         self.hotkeys = Self.loadSettings(key: "hotkeys", default: HotkeySettings.default)
         self.appearance = Self.loadSettings(key: "appearance", default: AppearanceSettings.default)
         self.drawing = Self.loadSettings(key: "drawing", default: DrawingSettings.default)
-        self.export = Self.loadSettings(key: "export", default: ExportSettings.default)
+        self.export = Self.loadSettings(key: "export", default: AppExportSettings.default)
         
         // Auto-save on changes
         setupAutoSave()
@@ -91,12 +152,12 @@ struct HotkeySettings: Codable, Equatable {
     var export: UInt16
     
     static let `default` = HotkeySettings(
-        toggleOverlay: kVK_ANSI_O,
-        clearCanvas: kVK_ANSI_C,
-        undo: kVK_ANSI_Z,
-        redo: kVK_ANSI_Z,
-        passthrough: kVK_ANSI_P,
-        export: kVK_ANSI_E
+        toggleOverlay: UInt16(kVK_ANSI_O),
+        clearCanvas: UInt16(kVK_ANSI_C),
+        undo: UInt16(kVK_ANSI_Z),
+        redo: UInt16(kVK_ANSI_Z),
+        passthrough: UInt16(kVK_ANSI_P),
+        export: UInt16(kVK_ANSI_E)
     )
 }
 
@@ -143,6 +204,30 @@ struct DrawingSettings: Codable, Equatable {
         showPressureIndicator: true,
         rememberLastColor: true,
         rememberLastStroke: true
+    )
+}
+
+// MARK: - Export Settings
+struct AppExportSettings: Codable, Equatable {
+    var defaultFormat: ExportFormat
+    var autoSaveEnabled: Bool
+    var autoSavePath: String
+    var scale: Double
+    
+    enum ExportFormat: String, Codable, CaseIterable, Identifiable {
+        case png = "PNG"
+        case pdf = "PDF"
+        case svg = "SVG"
+        
+        var id: String { rawValue }
+        var displayName: String { rawValue }
+    }
+    
+    static let `default` = AppExportSettings(
+        defaultFormat: .png,
+        autoSaveEnabled: false,
+        autoSavePath: "",
+        scale: 2.0
     )
 }
 
@@ -316,7 +401,7 @@ struct HotkeyRow: View {
                     .background(Color.secondary.opacity(0.1))
                     .clipShape(RoundedRectangle(cornerRadius: 4))
                 
-                Text(KeyMap[keyCode] ?? "?")
+                Text(keyCodeToString(keyCode) ?? "?")
                     .font(.system(size: 14, design: .monospaced))
                     .frame(width: 32)
                     .padding(.horizontal, 8)
@@ -442,8 +527,8 @@ struct ExportSettingsView: View {
                     Text("Default Format")
                         .font(.subheadline.weight(.medium))
                     
-                    Picker("Format", selection: $settingsManager.export.format) {
-                        ForEach(ExportFormat.allCases) { format in
+                    Picker("Format", selection: $settingsManager.export.defaultFormat) {
+                        ForEach(AppExportSettings.ExportFormat.allCases) { format in
                             Text(format.rawValue).tag(format)
                         }
                     }

@@ -22,6 +22,7 @@ targets:
       - path: Sources
         excludes:
           - "**/.DS_Store"
+          - "**/iPadOS/**"
       - path: Resources
         excludes:
           - "**/.DS_Store"
@@ -30,15 +31,19 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.clearboard.app
         INFOPLIST_FILE: Resources/Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_ENTITLEMENTS: Resources/ClearBoard.entitlements
       configs:
         Debug:
           SWIFT_OPTIMIZATION_LEVEL: "-Onone"
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+          ENABLE_HARDENED_RUNTIME: NO
+          CODE_SIGN_IDENTITY: "-"
+          CODE_SIGNING_REQUIRED: NO
+          CODE_SIGNING_ALLOWED: NO
         Release:
           SWIFT_OPTIMIZATION_LEVEL: "-O"
           SWIFT_COMPILATION_MODE: wholemodule
+          ENABLE_HARDENED_RUNTIME: YES
     entitlements:
       path: Resources/ClearBoard.entitlements
       properties:
