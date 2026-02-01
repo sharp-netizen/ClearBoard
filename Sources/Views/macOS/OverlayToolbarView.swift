@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - Simple Toolbar Host (Absolute positioning, no constraints)
+// MARK: - Simple Toolbar Host (NSView-based, no layout recursion)
 final class ToolbarHost: NSView {
     private var containerView: NSView!
     private var toolButton: NSButton!
@@ -8,7 +8,6 @@ final class ToolbarHost: NSView {
     private var undoButton: NSButton!
     private var redoButton: NSButton!
     private var clearButton: NSButton!
-    private var closeButton: NSButton!
     
     init() {
         super.init(frame: .zero)
@@ -21,21 +20,21 @@ final class ToolbarHost: NSView {
     }
     
     private func setupToolbar() {
-        // Container view with background
+        wantsLayer = true
+        
         containerView = NSView(frame: .zero)
         containerView.wantsLayer = true
-        containerView.layer?.backgroundColor = NSColor(white: 0.15, alpha: 0.95).cgColor
+        containerView.layer?.backgroundColor = NSColor(white: 0.15, alpha: 0.9).cgColor
         containerView.layer?.cornerRadius = 12
         addSubview(containerView)
         
-        // Position buttons absolutely - no constraints
-        var x: CGFloat = 12
-        let y: CGFloat = 10
+        let baseX: CGFloat = 16
+        var currentX: CGFloat = baseX
         let buttonSize: CGFloat = 28
-        let spacing: CGFloat = 4
+        let spacing: CGFloat = 8
         
-        // Tool button (larger)
-        toolButton = NSButton(frame: NSRect(x: x, y: y, width: 80, height: buttonSize))
+        // Tool button
+        toolButton = NSButton(frame: NSRect(x: currentX, y: 10, width: 80, height: buttonSize))
         toolButton.image = NSImage(named: DrawingManager.shared.currentTool.icon)
         toolButton.title = DrawingManager.shared.currentTool.displayName
         toolButton.target = self
@@ -43,26 +42,26 @@ final class ToolbarHost: NSView {
         toolButton.setButtonType(.momentaryChange)
         toolButton.bezelStyle = .rounded
         containerView.addSubview(toolButton)
-        x += 88
+        currentX += 88
         
-        // Color buttons (smaller)
+        // Color buttons
         let colors: [NSColor] = [.red, .orange, .yellow, .green, .blue, .purple, .white, .black]
-        for color in colors {
-            let btn = NSButton(frame: NSRect(x: x, y: y + 6, width: 16, height: 16))
+        for (index, color) in colors.enumerated() {
+            let btn = NSButton(frame: NSRect(x: currentX, y: 14, width: 20, height: 20))
             btn.wantsLayer = true
             btn.layer?.backgroundColor = color.cgColor
-            btn.layer?.cornerRadius = 6
-            btn.tag = colors.firstIndex(of: color) ?? 0
+            btn.layer?.cornerRadius = 8
+            btn.tag = index
             btn.target = self
             btn.action = #selector(colorChanged)
             containerView.addSubview(btn)
-            x += 20
+            currentX += 24
         }
         
-        x += spacing
+        currentX += spacing
         
         // Undo
-        undoButton = NSButton(frame: NSRect(x: x, y: y, width: buttonSize, height: buttonSize))
+        undoButton = NSButton(frame: NSRect(x: currentX, y: 10, width: buttonSize, height: buttonSize))
         undoButton.image = NSImage(named: "arrow.uturn.backward")
         undoButton.target = self
         undoButton.action = #selector(undoAction)
@@ -70,10 +69,10 @@ final class ToolbarHost: NSView {
         undoButton.bezelStyle = .texturedSquare
         undoButton.isBordered = false
         containerView.addSubview(undoButton)
-        x += buttonSize + spacing
+        currentX += buttonSize + 4
         
         // Redo
-        redoButton = NSButton(frame: NSRect(x: x, y: y, width: buttonSize, height: buttonSize))
+        redoButton = NSButton(frame: NSRect(x: currentX, y: 10, width: buttonSize, height: buttonSize))
         redoButton.image = NSImage(named: "arrow.uturn.forward")
         redoButton.target = self
         redoButton.action = #selector(redoAction)
@@ -81,10 +80,10 @@ final class ToolbarHost: NSView {
         redoButton.bezelStyle = .texturedSquare
         redoButton.isBordered = false
         containerView.addSubview(redoButton)
-        x += buttonSize + spacing
+        currentX += buttonSize + spacing
         
         // Passthrough
-        passthroughButton = NSButton(frame: NSRect(x: x, y: y, width: buttonSize, height: buttonSize))
+        passthroughButton = NSButton(frame: NSRect(x: currentX, y: 10, width: buttonSize, height: buttonSize))
         passthroughButton.image = NSImage(named: "hand.draw")
         passthroughButton.target = self
         passthroughButton.action = #selector(togglePassthrough)
@@ -93,10 +92,10 @@ final class ToolbarHost: NSView {
         passthroughButton.isBordered = false
         passthroughButton.tag = 0
         containerView.addSubview(passthroughButton)
-        x += buttonSize + spacing
+        currentX += buttonSize + spacing
         
         // Clear
-        clearButton = NSButton(frame: NSRect(x: x, y: y, width: buttonSize, height: buttonSize))
+        clearButton = NSButton(frame: NSRect(x: currentX, y: 10, width: buttonSize, height: buttonSize))
         clearButton.image = NSImage(named: "trash")
         clearButton.target = self
         clearButton.action = #selector(clearAction)
@@ -105,10 +104,10 @@ final class ToolbarHost: NSView {
         clearButton.isBordered = false
         clearButton.contentTintColor = .systemRed
         containerView.addSubview(clearButton)
-        x += buttonSize + spacing
+        currentX += buttonSize + spacing
         
         // Close
-        closeButton = NSButton(frame: NSRect(x: x, y: y, width: buttonSize, height: buttonSize))
+        let closeButton = NSButton(frame: NSRect(x: currentX, y: 10, width: buttonSize, height: buttonSize))
         closeButton.image = NSImage(named: "xmark.circle.fill")
         closeButton.target = self
         closeButton.action = #selector(closeAction)
@@ -117,15 +116,12 @@ final class ToolbarHost: NSView {
         closeButton.isBordered = false
         closeButton.contentTintColor = .secondaryLabelColor
         containerView.addSubview(closeButton)
-        x += buttonSize
         
-        // Set container frame
-        let containerWidth = x + 12
-        let containerHeight: CGFloat = 48
-        containerView.frame = NSRect(x: 0, y: 0, width: containerWidth, height: containerHeight)
-        
-        // Set our frame
-        frame = NSRect(x: 0, y: 0, width: containerWidth, height: containerHeight)
+        // Set frame
+        let totalWidth = currentX + buttonSize + 12
+        let totalHeight: CGFloat = 48
+        frame = NSRect(x: 0, y: 0, width: totalWidth, height: totalHeight)
+        containerView.frame = bounds
     }
     
     @objc private func cycleTool() {
@@ -165,5 +161,9 @@ final class ToolbarHost: NSView {
     
     @objc private func closeAction() {
         OverlayEngine.shared.deactivate()
+    }
+    
+    override func hitTest(_ point: CGPoint) -> NSView? {
+        return super.hitTest(point)
     }
 }

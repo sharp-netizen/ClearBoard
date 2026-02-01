@@ -13,16 +13,6 @@ struct ClearBoardApp: App {
                 .environmentObject(overlayEngine)
                 .environmentObject(drawingManager)
                 .environmentObject(SettingsManager.shared)
-                .onAppear {
-                    // Close overlay if it somehow opened
-                    if overlayEngine.isActive {
-                        overlayEngine.deactivate()
-                    }
-                    // Make sure this window is focused
-                    DispatchQueue.main.async {
-                        NSApp.activate(ignoringOtherApps: true)
-                    }
-                }
         }
         .onChange(of: scenePhase) { _, newPhase in
             handleScenePhaseChange(newPhase)
@@ -57,10 +47,6 @@ struct ContentView: View {
     var body: some View {
         WelcomeView()
             .frame(width: 400, height: 300)
-            .focusable(false)
-            .onAppear {
-                NSApp.activate(ignoringOtherApps: true)
-            }
     }
     #else
     var body: some View {

@@ -48,17 +48,15 @@ final class HotkeyManager: ObservableObject {
             options: .defaultTap,
             eventsOfInterest: CGEventMask(1 << CGEventType.keyDown.rawValue),
             callback: { _, type, event, refcon -> Unmanaged<CGEvent>? in
-                guard let refcon = refcon else {
-                    return Unmanaged.passRetained(event)
+                guard let refcon = refcon else { 
+                    return Unmanaged.passRetained(event) 
                 }
                 let manager = Unmanaged<HotkeyManager>.fromOpaque(refcon).takeUnretainedValue()
                 return manager.handleEventTap(type: type, event: event)
             },
             userInfo: nil
         ) else {
-            // Event tap failed - this can happen in sandboxed apps
-            // The app will still work, just without global hotkeys
-            print("ClearBoard: Event tap not available (sandboxed or permission denied)")
+            print("Failed to create event tap")
             return
         }
         

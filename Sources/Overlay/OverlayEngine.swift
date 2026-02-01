@@ -16,12 +16,11 @@ final class PassthroughContainerView: NSView {
     var isPassthroughMode = false
     
     override func hitTest(_ point: CGPoint) -> NSView? {
-        // In passthrough mode, only allow clicks on the toolbar area
+        // In passthrough mode, only allow clicks on the toolbar
         if isPassthroughMode {
+            // Check if the point is in the toolbar area
             if let toolbar = toolbarView {
-                // Convert point to toolbar's coordinate system
                 let toolbarPoint = convert(point, to: toolbar)
-                // Check if point is within toolbar bounds
                 if toolbar.bounds.contains(toolbarPoint) {
                     return toolbar.hitTest(toolbarPoint)
                 }
@@ -54,8 +53,8 @@ final class OverlayEngine: NSObject, ObservableObject {
     private override init() {
         super.init()
         setupStatusBar()
-        // Defer hotkey setup to avoid any issues during launch
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+        // Defer hotkey setup to avoid recursive lock
+        DispatchQueue.main.async {
             self.setupHotkeys()
         }
     }
@@ -129,14 +128,20 @@ final class OverlayEngine: NSObject, ObservableObject {
         
         // Create the toolbar
         let toolbarHost = ToolbarHost()
-        toolbarHost.frame = NSRect(
-            x: contentRect.width - 400,  // Position from right edge
-            y: contentRect.height - 70,  // Position from top
-            width: 300,
-            height: 48
-        )
         containerView.addSubview(toolbarHost)
-        canvasHostingView = canvasView
+        toolbarHost.translatesAutoresizingMaskIntoConstraints = false
+        
+        NSLayoutConstraint.activate([
+            // Canvas fills the entire screen
+            canvasView.topAnchor.constraint(equalTo: containerView.topAnchor),
+            canvasView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
+            canvasView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
+            canvasView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
+            
+            // Toolbar in top-right corner
+            toolbarHost.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 20),
+            toolbarHost.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -20)
+        ])
         
         // Store toolbar reference for hit testing
         (containerView as? PassthroughContainerView)?.toolbarView = toolbarHost
