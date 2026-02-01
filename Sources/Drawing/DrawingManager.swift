@@ -151,6 +151,21 @@ final class DrawingManager: ObservableObject {
         redoStack.removeAll()
     }
     
+    // MARK: - Eraser
+    func eraseElements(at point: CGPoint, threshold: CGFloat = 15) {
+        saveStateForUndo()
+        elements.removeAll { element in
+            // Check if point is close to any point in the element
+            for pt in element.points {
+                let distance = hypot(pt.x - point.x, pt.y - point.y)
+                if distance < threshold {
+                    return true
+                }
+            }
+            return false
+        }
+    }
+    
     // MARK: - Export
     func exportAsImage(size: CGSize, backgroundImage: CGImage? = nil) -> CGImage {
         #if os(iOS)

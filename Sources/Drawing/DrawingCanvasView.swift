@@ -123,6 +123,7 @@ struct LaserPointerView: View {
 final class DrawingCanvasViewWrapper: NSView {
     private let drawingManager = DrawingManager.shared
     private var laserPointer = LaserPointerManager()
+    var isPassthroughMode = false
     
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -140,34 +141,83 @@ final class DrawingCanvasViewWrapper: NSView {
     }
     
     override func mouseDown(with event: NSEvent) {
-        let location = convert(event.locationInWindow, from: nil)
-        let flipped = CGPoint(x: location.x, y: bounds.height - location.y)
-        drawingManager.beginStroke(at: flipped)
+        guard !isPassthroughMode else { return }
+        
+        let location = convertToDrawingCoordinates(event.locationInWindow)
+        
+        if drawingManager.currentTool == .eraser {
+            drawingManager.eraseElements(at: location)
+        } else {
+            drawingManager.beginStroke(at: location)
+        }
         needsDisplay = true
     }
     
     override func mouseDragged(with event: NSEvent) {
-        let location = convert(event.locationInWindow, from: nil)
-        let flipped = CGPoint(x: location.x, y: bounds.height - location.y)
-        drawingManager.continueStroke(to: flipped)
+        guard !isPassthroughMode else { return }
+        
+        let location = convertToDrawingCoordinates(event.locationInWindow)
+        
+        if drawingManager.currentTool == .eraser {
+            drawingManager.eraseElements(at: location)
+        } else {
+            drawingManager.continueStroke(to: location)
+        }
         
         if drawingManager.currentTool == .laserPointer {
-            laserPointer.show(at: flipped)
+            laserPointer.show(at: location)
         }
         needsDisplay = true
     }
     
     override func mouseUp(with event: NSEvent) {
-        let location = convert(event.locationInWindow, from: nil)
-        let flipped = CGPoint(x: location.x, y: bounds.height - location.y)
-        drawingManager.continueStroke(to: flipped)
-        drawingManager.endStroke()
+        guard !isPassthroughMode else { return }
+        
+        let location = convertToDrawingCoordinates(event.locationInWindow)
+        
+        if drawingManager.currentTool != .eraser && drawingManager.currentTool != .laserPointer {
+            drawingManager.continueStroke(to: location)
+            drawingManager.endStroke()
+        }
         needsDisplay = true
+    }
+    
+    private func convertToDrawingCoordinates(_ point: CGPoint) -> CGPoint {
+        // Convert from window coordinates to drawing coordinates
+        // Window origin is top-left, drawing uses bottom-left origin
+        let windowPoint = convert(point, from: nil)
+        return CGPoint(x: windowPoint.x, y: bounds.height - windowPoint.y)
     }
     
     #if os(macOS)
     override var acceptsFirstResponder: Bool { true }
     #endif
+    
+    override func keyDown(with event: NSEvent) {
+        // Handle undo/redo with Cmd+Z and Cmd+Shift+Z
+        if event.modifierFlags.contains(.command) {
+            if event.keyCode == 6 { // Z key
+                if event.modifierFlags.contains(.shift) {
+                    drawingManager.redo()
+                    needsDisplay = true
+                    return
+                } else {
+                    drawingManager.undo()
+                    needsDisplay = true
+                    return
+                }
+            }
+        }
+        
+        // Handle Escape to clear current stroke
+        if event.keyCode == 53 {
+            drawingManager.endStroke()
+            needsDisplay = true
+            return
+        }
+        
+        super.keyDown(with: event)
+    }
     
     override func draw(_ dirtyRect: NSRect) {
         guard let context = NSGraphicsContext.current?.cgContext else { return }

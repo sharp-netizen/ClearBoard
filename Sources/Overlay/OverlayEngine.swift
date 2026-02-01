@@ -129,11 +129,13 @@ final class OverlayEngine: NSObject, ObservableObject {
     private func updatePassthroughState() {
         // Pass through by disabling hit testing on the canvas view
         // This allows clicks to pass through to underlying apps while keeping toolbar clickable
-        canvasHostingView?.isHidden = isPassthrough
+        if let canvasView = canvasHostingView as? DrawingCanvasViewWrapper {
+            canvasView.isPassthroughMode = isPassthrough
+        }
         
-        // Visual feedback
+        // Visual feedback - dim the canvas when in passthrough mode
         if isPassthrough {
-            overlayWindow?.alphaValue = 0.95
+            overlayWindow?.alphaValue = 0.3
         } else {
             overlayWindow?.alphaValue = 1.0
         }
