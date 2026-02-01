@@ -288,26 +288,85 @@ final class LaserPointerManager: ObservableObject {
     }
 }
 
-// MARK: - Overlay Canvas View (macOS toolbar integration)
+// MARK: - Drawing Canvas View Wrapper with Mouse Tracking
 #if os(macOS)
-struct OverlayCanvasView: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView()
-        let canvas = DrawingCanvasView()
+final class DrawingCanvasViewWrapper: NSView {
+    private var hostingView: NSView?
+    private let drawingManager = DrawingManager.shared
+    private var isMouseDown = false
+    
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        setup()
+    }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setup()
+    }
+    
+    private func setup() {
+        let canvasView = DrawingCanvasView()
             .environmentObject(DrawingManager.shared)
             .environmentObject(OverlayEngine.shared)
-        let hostingView = NSHostingView(rootView: canvas)
         
-        view.addSubview(hostingView)
+        let hostingView = NSHostingView(rootView: canvasView)
+        self.addSubview(hostingView)
         hostingView.translatesAutoresizingMaskIntoConstraints = false
+        
         NSLayoutConstraint.activate([
-            hostingView.topAnchor.constraint(equalTo: view.topAnchor),
-            hostingView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            hostingView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            hostingView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            hostingView.topAnchor.constraint(equalTo: self.topAnchor),
+            hostingView.leadingAnchor.constraint(equalTo: self.leadingAnchor),
+            hostingView.trailingAnchor.constraint(equalTo: self.trailingAnchor),
+            hostingView.bottomAnchor.constraint(equalTo: self.bottomAnchor)
         ])
         
-        return view
+        self.hostingView = hostingView
+    }
+    
+    override func mouseDown(with event: NSEvent) {
+        isMouseDown = true
+        let location = self.convert(event.locationInWindow, from: nil)
+        drawingManager.beginStroke(at: location)
+    }
+    
+    override func mouseDragged(with event: NSEvent) {
+        let location = self.convert(event.locationInWindow, from: nil)
+        drawingManager.continueStroke(to: location)
+    }
+    
+    override func mouseUp(with event: NSEvent) {
+        isMouseDown = false
+        let location = self.convert(event.locationInWindow, from: nil)
+        drawingManager.continueStroke(to: location)
+        drawingManager.endStroke()
+    }
+    
+    override func mouseMoved(with event: NSEvent) {
+        let location = self.convert(event.locationInWindow, from: nil)
+        if drawingManager.currentTool == .laserPointer {
+            // Laser pointer is handled via HotkeyManager subscription
+        }
+    }
+    
+    override func keyDown(with event: NSEvent) {
+        switch event.keyCode {
+        case 53: // Escape
+            drawingManager.endStroke()
+        case 51: // Backspace/Delete
+            drawingManager.undo()
+        default:
+            super.keyDown(with: event)
+        }
+    }
+    
+    override var acceptsFirstResponder: Bool { true }
+}
+
+// MARK: - Overlay Canvas View (macOS toolbar integration)
+struct OverlayCanvasView: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView {
+        DrawingCanvasViewWrapper(frame: .zero)
     }
     
     func updateNSView(_ nsView: NSView, context: Context) {}
