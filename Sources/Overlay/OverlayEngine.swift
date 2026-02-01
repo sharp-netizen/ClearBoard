@@ -54,8 +54,8 @@ final class OverlayEngine: NSObject, ObservableObject {
     private override init() {
         super.init()
         setupStatusBar()
-        // Defer hotkey setup to avoid recursive lock
-        DispatchQueue.main.async {
+        // Defer hotkey setup to avoid any issues during launch
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
             self.setupHotkeys()
         }
     }
