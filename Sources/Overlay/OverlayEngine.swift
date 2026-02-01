@@ -13,10 +13,11 @@ protocol OverlayEngineProtocol: AnyObject {
 #if os(macOS)
 final class PassthroughContainerView: NSView {
     weak var toolbarView: NSView?
+    var isPassthroughMode = false
     
     override func hitTest(_ point: CGPoint) -> NSView? {
         // In passthrough mode, only allow clicks on the toolbar
-        if let engine = OverlayEngine.shared as? OverlayEngine, engine.isPassthrough {
+        if isPassthroughMode {
             // Check if the point is in the toolbar area
             if let toolbar = toolbarView {
                 let toolbarPoint = convert(point, to: toolbar)
@@ -27,7 +28,7 @@ final class PassthroughContainerView: NSView {
             // Click is not on toolbar - pass through to apps below
             return nil
         }
-        // Normal mode - let canvas handle all events
+        // Normal mode - let subviews handle events normally
         return super.hitTest(point)
     }
 }
@@ -154,8 +155,10 @@ final class OverlayEngine: NSObject, ObservableObject {
     }
     
     private func updatePassthroughState() {
-        // Pass through by allowing events to pass through canvas to underlying apps
-        // Toolbar remains clickable via custom hitTest in PassthroughContainerView
+        // Update passthrough mode on container view
+        if let containerView = overlayWindow?.contentView as? PassthroughContainerView {
+            containerView.isPassthroughMode = isPassthrough
+        }
         if let canvasView = canvasHostingView as? DrawingCanvasViewWrapper {
             canvasView.isPassthroughMode = isPassthrough
         }
