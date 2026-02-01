@@ -1,0 +1,245 @@
+import SwiftUI
+import Combine
+
+// MARK: - Overlay Engine (Platform-Agnostic Protocol)
+protocol OverlayEngineProtocol: AnyObject {
+    var isActive: Bool { get }
+    func activate()
+    func deactivate()
+    func toggle()
+}
+
+// MARK: - macOS Implementation
+#if os(macOS)
+import AppKit
+
+final class OverlayEngine: NSObject, ObservableObject {
+    static let shared = OverlayEngine()
+    
+    @Published private(set) var isActive = false
+    @Published private(set) var isPassthrough = false
+    
+    private var overlayWindow: NSWindow?
+    private var windowController: NSWindowController?
+    private var statusItem: NSStatusItem?
+    private var cancellables = Set<AnyCancellable>()
+    
+    private override init() {
+        super.init()
+        setupStatusBar()
+        setupHotkeys()
+    }
+    
+    // MARK: - Public Methods
+    func activate() {
+        guard !isActive else { return }
+        createOverlayWindow()
+        overlayWindow?.orderFrontRegardless()
+        isActive = true
+        updatePassthroughState()
+    }
+    
+    func deactivate() {
+        overlayWindow?.orderOut(nil)
+        overlayWindow = nil
+        isActive = false
+    }
+    
+    func toggle() {
+        if isActive {
+            deactivate()
+        } else {
+            activate()
+        }
+    }
+    
+    func togglePassthrough() {
+        isPassthrough.toggle()
+        updatePassthroughState()
+    }
+    
+    func refreshWindowLevel() {
+        overlayWindow?.level = .screenSaver
+    }
+    
+    func clearDrawing() {
+        // Forward to drawing manager
+        DrawingManager.shared.clear()
+    }
+    
+    func undo() {
+        DrawingManager.shared.undo()
+    }
+    
+    func redo() {
+        DrawingManager.shared.redo()
+    }
+    
+    // MARK: - Private Methods
+    private func createOverlayWindow() {
+        let contentRect = NSScreen.main?.frame ?? .zero
+        
+        let window = OverlayWindow(
+            contentRect: contentRect,
+            styleMask: [.borderless],
+            backing: .buffered,
+            defer: true
+        )
+        
+        window.contentView = NSHostingView(rootContent: OverlayCanvasView())
+        window.ignoresMouseEvents = isPassthrough
+        window.level = .screenSaver
+        window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresMinimize]
+        window.isReleasedWhenClosed = false
+        
+        overlayWindow = window
+        
+        // Create toolbar controller
+        let toolbarVC = OverlayToolbarController()
+        window.contentView?.addSubview(toolbarVC.view)
+        toolbarVC.view.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            toolbarVC.view.topAnchor.constraint(equalTo: window.contentView!.topAnchor, constant: 20),
+            toolbarVC.view.trailingAnchor.constraint(equalTo: window.contentView!.trailingAnchor, constant: -20)
+        ])
+        
+        // Center drawing canvas
+        let canvasView = DrawingCanvasView()
+        window.contentView?.addSubview(canvasView)
+        canvasView.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            canvasView.edgesEqualTo(window.contentView!)
+        ])
+    }
+    
+    private func updatePassthroughState() {
+        overlayWindow?.ignoresMouseEvents = isPassthrough
+        
+        // Visual feedback for passthrough mode
+        if isPassthrough {
+            overlayWindow?.alphaValue = 0.95
+        } else {
+            overlayWindow?.alphaValue = 1.0
+        }
+    }
+    
+    private func setupStatusBar() {
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        
+        if let button = statusItem?.button {
+            button.image = NSImage(systemSymbolName: "scribble.variable", accessibilityDescription: "ClearBoard")
+            button.action = #selector(statusBarClicked)
+            button.target = self
+        }
+    }
+    
+    private func setupHotkeys() {
+        HotkeyManager.shared.$toggleOverlay
+            .sink { [weak self] _ in self?.toggle() }
+            .store(in: &cancellables)
+        
+        HotkeyManager.shared.$clearCanvas
+            .sink { [weak self] _ in self?.clearDrawing() }
+            .store(in: &cancellables)
+        
+        HotkeyManager.shared.$undoAction
+            .sink { [weak self] _ in self?.undo() }
+            .store(in: &cancellables)
+        
+        HotkeyManager.shared.$passthroughToggle
+            .sink { [weak self] _ in self?.togglePassthrough() }
+            .store(in: &cancellables)
+    }
+    
+    @objc private func statusBarClicked() {
+        toggle()
+    }
+}
+
+// MARK: - Overlay Window
+final class OverlayWindow: NSWindow {
+    override init(contentRect: NSRect, styleMask: NSWindow.StyleMask, backing: NSWindow.BackingStoreType, defer flag: Bool) {
+        super.init(contentRect: contentRect, styleMask: styleMask, backing: backing, defer: flag)
+        
+        self.isOpaque = false
+        self.backgroundColor = .clear
+        self.hasShadow = false
+        self.isMovableByWindowBackground = false
+        self.titlebarAppearsTransparent = true
+        self.titleVisibility = .hidden
+    }
+    
+    override var canBecomeKey: Bool { !isPassthrough }
+    override var canBecomeMain: Bool { !isPassthrough }
+    
+    private var isPassthrough: Bool {
+        get { ignoresMouseEvents }
+        set { ignoresMouseEvents = newValue }
+    }
+}
+
+// MARK: - NSHostingView Extension
+extension NSHostingView {
+    func edgesEqualTo(_ otherView: NSView) {
+        translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            topAnchor.constraint(equalTo: otherView.topAnchor),
+            leadingAnchor.constraint(equalTo: otherView.leadingAnchor),
+            trailingAnchor.constraint(equalTo: otherView.trailingAnchor),
+            bottomAnchor.constraint(equalTo: otherView.bottomAnchor)
+        ])
+    }
+}
+
+#endif
+
+// MARK: - iPadOS Implementation
+#if os(iOS)
+final class OverlayEngine: ObservableObject {
+    static let shared = OverlayEngine()
+    
+    @Published private(set) var isActive = false
+    @Published private(set) var isPassthrough = false
+    @Published var overlayWindow: UIWindow?
+    
+    private override init() {}
+    
+    func activate() {
+        guard !isActive else { return }
+        
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.windowLevel = .alert + 1
+        window.backgroundColor = .clear
+        window.rootViewController = OverlayHostingController()
+        
+        window.makeKeyAndVisible()
+        overlayWindow = window
+        isActive = true
+    }
+    
+    func deactivate() {
+        overlayWindow?.isHidden = true
+        overlayWindow = nil
+        isActive = false
+    }
+    
+    func toggle() {
+        if isActive {
+            deactivate()
+        } else {
+            activate()
+        }
+    }
+    
+    func togglePassthrough() {
+        isPassthrough.toggle()
+    }
+}
+
+// MARK: - Overlay Hosting Controller
+final class OverlayHostingController: UIHostingController<OverlayView> {
+    override var prefersStatusBarHidden: Bool { true }
+    override var prefersHomeIndicatorAutoHidden: Bool { true }
+}
+
+#endif
