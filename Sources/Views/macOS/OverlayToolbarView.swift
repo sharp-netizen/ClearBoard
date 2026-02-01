@@ -1,34 +1,34 @@
 import SwiftUI
 
-// MARK: - Overlay Toolbar Controller (macOS)
-final class OverlayToolbarController: NSViewController {
-    private var toolbarView: NSView!
-    private let drawingManager = DrawingManager.shared
-    private let overlayEngine = OverlayEngine.shared
+// MARK: - Simple Toolbar Host (No View Controller recursion issues)
+final class ToolbarHost: NSView {
+    private var hostingView: NSHostingView<OverlayToolbarView>?
     
-    override func loadView() {
-        toolbarView = NSView()
-        view = toolbarView
-        view.translatesAutoresizingMaskIntoConstraints = false
-        
+    init() {
+        super.init(frame: .zero)
         setupToolbar()
     }
     
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
     private func setupToolbar() {
-        let toolbarSwiftUIView = OverlayToolbarView()
+        let toolbarView = OverlayToolbarView()
             .environmentObject(DrawingManager.shared)
             .environmentObject(OverlayEngine.shared)
             .environmentObject(ExportManager.shared)
         
-        let hostingView = NSHostingView(rootView: toolbarSwiftUIView)
-        self.view.addSubview(hostingView)
+        let hostingView = NSHostingView(rootView: toolbarView)
+        self.addSubview(hostingView)
         hostingView.translatesAutoresizingMaskIntoConstraints = false
         
         NSLayoutConstraint.activate([
-            hostingView.topAnchor.constraint(equalTo: self.view.topAnchor),
-            hostingView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
-            hostingView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
-            hostingView.bottomAnchor.constraint(equalTo: self.view.bottomAnchor)
+            hostingView.topAnchor.constraint(equalTo: self.topAnchor),
+            hostingView.leadingAnchor.constraint(equalTo: self.leadingAnchor),
+            hostingView.trailingAnchor.constraint(equalTo: self.trailingAnchor),
+            hostingView.bottomAnchor.constraint(equalTo: self.bottomAnchor)
         ])
     }
 }

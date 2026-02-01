@@ -101,9 +101,9 @@ final class OverlayEngine: NSObject, ObservableObject {
         containerView.addSubview(canvasHosting)
         
         // Create the toolbar
-        let toolbarVC = OverlayToolbarController()
-        containerView.addSubview(toolbarVC.view)
-        toolbarVC.view.translatesAutoresizingMaskIntoConstraints = false
+        let toolbarHost = ToolbarHost()
+        containerView.addSubview(toolbarHost)
+        toolbarHost.translatesAutoresizingMaskIntoConstraints = false
         
         NSLayoutConstraint.activate([
             // Canvas fills the entire screen
@@ -113,8 +113,8 @@ final class OverlayEngine: NSObject, ObservableObject {
             canvasHosting.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
             
             // Toolbar in top-right corner
-            toolbarVC.view.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 20),
-            toolbarVC.view.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -20)
+            toolbarHost.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 20),
+            toolbarHost.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -20)
         ])
         
         window.ignoresMouseEvents = isPassthrough
