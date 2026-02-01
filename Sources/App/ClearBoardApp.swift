@@ -29,11 +29,10 @@ struct ClearBoardApp: App {
     private func handleScenePhaseChange(_ phase: ScenePhase) {
         switch phase {
         case .active:
-            overlayEngine.refreshWindowLevel()
+            break
         case .inactive:
             break
         case .background:
-            // Optional: Auto-hide overlay when app is minimized
             break
         @unknown default:
             break

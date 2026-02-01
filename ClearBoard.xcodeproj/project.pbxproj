@@ -12,7 +12,6 @@
 		391048F2205035AC5D56A81B /* ExportManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18705E7BCB9DB1A8511944E3 /* ExportManager.swift */; };
 		8BB044AAE4B8FA54F0D20B7A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 25F288AA43BECA6DB49F959D /* Assets.xcassets */; };
 		94DBA2FEBACCBB5D8EAE1067 /* HotkeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F37DE7167C9D050DC3BAAD2 /* HotkeyManager.swift */; };
-		9740C29112C0D6C3EEFA3E13 /* OverlayToolbarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76504412AF6B8CFD026275F /* OverlayToolbarView.swift */; };
 		D8E342A5DA45FF5FC984105A /* SettingsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD6AD4C965D6CC97BFB77CD1 /* SettingsManager.swift */; };
 		DA04305F2C492DB1F7472CAF /* DrawingCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB49D03611B54BE7E479BF1E /* DrawingCanvasView.swift */; };
 		ED17132FF295FE9F82F8C94C /* DrawingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92D53E3EB5870604AD6EF9DD /* DrawingManager.swift */; };
@@ -28,7 +27,6 @@
 		92D53E3EB5870604AD6EF9DD /* DrawingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingManager.swift; sourceTree = "<group>"; };
 		BD6AD4C965D6CC97BFB77CD1 /* SettingsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsManager.swift; sourceTree = "<group>"; };
 		D3BA77560F06AD3820DF701B /* ClearBoardApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClearBoardApp.swift; sourceTree = "<group>"; };
-		D76504412AF6B8CFD026275F /* OverlayToolbarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayToolbarView.swift; sourceTree = "<group>"; };
 		D97F73D7098B80EA5E540490 /* ClearBoard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ClearBoard.entitlements; sourceTree = "<group>"; };
 		DB49D03611B54BE7E479BF1E /* DrawingCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingCanvasView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -85,7 +83,6 @@
 		9DAE8C958130AC0D4742AAA9 /* macOS */ = {
 			isa = PBXGroup;
 			children = (
-				D76504412AF6B8CFD026275F /* OverlayToolbarView.swift */,
 			);
 			path = macOS;
 			sourceTree = "<group>";
@@ -209,7 +206,6 @@
 				391048F2205035AC5D56A81B /* ExportManager.swift in Sources */,
 				94DBA2FEBACCBB5D8EAE1067 /* HotkeyManager.swift in Sources */,
 				35AE341AF8824DA4E112C884 /* OverlayEngine.swift in Sources */,
-				9740C29112C0D6C3EEFA3E13 /* OverlayToolbarView.swift in Sources */,
 				D8E342A5DA45FF5FC984105A /* SettingsManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
