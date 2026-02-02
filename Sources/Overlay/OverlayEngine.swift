@@ -14,14 +14,20 @@ final class ToolbarContainerView: NSView {
     weak var toolbarView: NSView?
     
     override func hitTest(_ point: CGPoint) -> NSView? {
-        // First check if point is in toolbar area
-        if let toolbar = toolbarView {
-            let toolbarPoint = convert(point, to: toolbar)
-            if toolbar.bounds.contains(toolbarPoint) {
-                return toolbar.hitTest(toolbarPoint)
-            }
+        // Convert point to toolbar's coordinate system
+        guard let toolbar = toolbarView else {
+            return super.hitTest(point)
         }
-        // Otherwise let canvas handle it
+        
+        let toolbarPoint = convert(point, to: toolbar)
+        
+        // Check if point is within toolbar bounds
+        if toolbar.bounds.contains(toolbarPoint) {
+            // Convert to toolbar's coordinate space and let toolbar handle it
+            return toolbar.hitTest(toolbarPoint)
+        }
+        
+        // Point is outside toolbar - let canvas handle it
         return super.hitTest(point)
     }
 }
@@ -133,10 +139,10 @@ final class OverlayEngine: NSObject, ObservableObject {
         
         // Simple toolbar at BOTTOM - top layer (receives clicks first)
         // GREEN background to make it very visible!
-        let toolbarView = NSView(frame: NSRect(x: (contentRect.width - 350) / 2, y: 50, width: 350, height: 44))
+        let toolbarView = NSView(frame: NSRect(x: (contentRect.width - 400) / 2, y: 30, width: 400, height: 50))
         toolbarView.wantsLayer = true
         toolbarView.layer?.backgroundColor = NSColor(red: 0.2, green: 0.6, blue: 0.2, alpha: 0.95).cgColor
-        toolbarView.layer?.cornerRadius = 8
+        toolbarView.layer?.cornerRadius = 10
         toolbarView.layer?.borderWidth = 2
         toolbarView.layer?.borderColor = NSColor.white.cgColor
         containerView.toolbarView = toolbarView
@@ -144,7 +150,7 @@ final class OverlayEngine: NSObject, ObservableObject {
         
         // Add label ABOVE toolbar
         let label = NSTextField(labelWithString: "ClearBoard | Cmd+Z=Undo | Cmd+Shift+Z=Redo | ESC=End | Click toolbar below:")
-        label.frame = NSRect(x: 0, y: 100, width: contentRect.width, height: 20)
+        label.frame = NSRect(x: 0, y: 85, width: contentRect.width, height: 20)
         label.textColor = NSColor.white
         label.alignment = .center
         label.font = NSFont.boldSystemFont(ofSize: 14)
@@ -158,7 +164,7 @@ final class OverlayEngine: NSObject, ObservableObject {
     
     private func addToolbarButtons(to toolbarView: NSView, window: NSWindow) {
         var x: CGFloat = 15
-        let y: CGFloat = 10
+        let y: CGFloat = 13
         let size: CGFloat = 24
         
         // Draw/Passthrough toggle
@@ -171,24 +177,26 @@ final class OverlayEngine: NSObject, ObservableObject {
         passthroughBtn.target = self
         passthroughBtn.tag = 0
         passthroughBtn.toolTip = "Toggle Passthrough"
+        passthroughBtn.sendAction(on: [.leftMouseDown, .leftMouseUp])
         toolbarView.addSubview(passthroughBtn)
         x += size + 8
         
-        // Colors - with borders
+        // Colors - with borders, LARGER
         let colors: [NSColor] = [.systemRed, .systemOrange, .systemYellow, .systemGreen, .systemBlue, .systemPurple, .white]
         for color in colors {
-            let btn = NSButton(frame: NSRect(x: x, y: y + 8, width: 14, height: 14))
+            let btn = NSButton(frame: NSRect(x: x, y: y + 8, width: 18, height: 18))
             btn.wantsLayer = true
             btn.layer?.backgroundColor = color.cgColor
-            btn.layer?.cornerRadius = 5
+            btn.layer?.cornerRadius = 6
             btn.layer?.borderWidth = 1
             btn.layer?.borderColor = NSColor.black.cgColor
             btn.tag = colors.firstIndex(of: color) ?? 0
             btn.action = #selector(selectColor(_:))
             btn.target = self
             btn.toolTip = "Color"
+            btn.sendAction(on: [.leftMouseDown, .leftMouseUp])
             toolbarView.addSubview(btn)
-            x += 18
+            x += 22
         }
         
         x += 8
@@ -202,6 +210,7 @@ final class OverlayEngine: NSObject, ObservableObject {
         undoBtn.action = #selector(undoAction)
         undoBtn.target = self
         undoBtn.toolTip = "Undo (Cmd+Z)"
+        undoBtn.sendAction(on: [.leftMouseDown, .leftMouseUp])
         toolbarView.addSubview(undoBtn)
         x += size + 5
         
@@ -211,10 +220,11 @@ final class OverlayEngine: NSObject, ObservableObject {
         clearBtn.imageScaling = .scaleProportionallyDown
         clearBtn.bezelStyle = .texturedSquare
         clearBtn.isBordered = false
-        clearBtn.contentTintColor = .systemRed
+        clearBtn.contentTintColor = .white
         clearBtn.action = #selector(clearAction)
         clearBtn.target = self
         clearBtn.toolTip = "Clear All"
+        clearBtn.sendAction(on: [.leftMouseDown, .leftMouseUp])
         toolbarView.addSubview(clearBtn)
         x += size + 8
         
@@ -228,6 +238,7 @@ final class OverlayEngine: NSObject, ObservableObject {
         closeBtn.action = #selector(closeAction)
         closeBtn.target = self
         closeBtn.toolTip = "Close Overlay"
+        closeBtn.sendAction(on: [.leftMouseDown, .leftMouseUp])
         toolbarView.addSubview(closeBtn)
     }
     
