@@ -19,14 +19,11 @@ struct ClearBoardColors {
     static let toolbarBackground = Color(white: 0.1, opacity: 0.85)
     static let panelBackground = Color(white: 0.15, opacity: 0.95)
     
-    // Drawing palette
+    // Drawing palette (8 colors)
     static let defaultPalette: [Color] = [
-        .red, .orange, .yellow, .green, 
-        .blue, .purple, .pink, .white, .black
+        .red, .orange, .yellow, .green,
+        .blue, .purple, .pink, .white
     ]
-    
-    // Stroke width indicator
-    static let strokePreview = Color.primary.opacity(0.3)
 }
 ```
 
@@ -39,8 +36,8 @@ struct ClearBoardColors {
 ```swift
 // Frosted glass toolbar appearance
 VisualEffectView(material: .hudWindow, blendingMode: .behindWindow)
-    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-    .shadow(color: .black.opacity(0.3), radius: 20, x: 0, y: 10)
+    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+    .shadow(color: .black.opacity(0.3), radius: 15, x: 0, y: 10)
 ```
 
 ---
@@ -48,30 +45,28 @@ VisualEffectView(material: .hudWindow, blendingMode: .behindWindow)
 ## macOS UI Layout
 
 ### Glassmorphism Floating Toolbar
+
 ```
 ┌─────────────────────────────────────────────────────┐
-│  ⋮⋮⋮  ClearBoard                          [▼]      │  ← Draggable header
-├─────────────────────────────────────────────────────┤  (drag from any part)
+│  ClearBoard                                   ⋯    │  ← Draggable header
+├─────────────────────────────────────────────────────┤
 │                                                      │
-│  [✏️]  [🖊️]  [▢]  [↔]  [→]                          │
-│    Pen   Marker  Eraser  Shape  Select               │
+│  [✏️ Pen]  [🖊️ Marker]  [🧹 Eraser]                 │
+│  [↗ Arrow] [▢ Rect]  [⭕ Circle]  [🔴 Laser]        │
 │                                                      │
-│  ─────────────────────────────────────────────      │
-│                                                      │
-│  Colors                                [🎨]         │  ← Color picker toggle
-│  ● Red        ● Orange                               │
-│  ● Yellow     ● Green                                │
-│  ● Blue       ● Purple                               │
-│  ● Pink       ● White                                │
-│  ○ Custom (shows system ColorPicker)                 │
-│                                                      │
-│  [Passthrough]       ↔      [🗑️]                     │
+├─────────────────────────────────────────────────────┤
+│  Colors                             [🎨]            │
+│  ● Red      ● Orange    ● Yellow    ● Green         │
+│  ● Blue     ● Purple    ● Pink      ● White         │
+│  ○ Custom (system ColorPicker)                        │
+├─────────────────────────────────────────────────────┤
+│  [Passthrough ●]           ↔      [Clear]           │
 │                                                      │
 └─────────────────────────────────────────────────────┘
 
 Features:
 - Position: Top-right by default, draggable anywhere
-- Draggable from entire header area (not just grip)
+- Draggable from entire header area
 - Vertical color grid (2 columns × 4 rows)
 - Color names displayed next to each swatch
 - System ColorPicker (press palette button)
@@ -80,55 +75,139 @@ Features:
 - 48px collapsed, 280px expanded width
 ```
 
-### Draggable Window Implementation
+### Toolbar Implementation (ToolbarView.swift)
 ```swift
-// Custom NSWindow with isMovableByWindowBackground = true
-final class ClearBoardToolbarWindow: NSWindow {
-    override func mouseDown(with event: NSEvent) {
-        // Detect if click is in header area
-        let isInHeader = pointInContentView.y > headerHeight
-        
-        if isInHeader {
-            isDragging = true
-            // Window will follow mouse drag
+struct ToolbarView: View {
+    @StateObject private var drawingManager = DrawingManager.shared
+    @StateObject private var passthrough = PassthroughController.shared
+    @State private var isExpanded = false
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            // Header (draggable)
+            HStack {
+                Image(systemName: "square.and.pencil")
+                    .foregroundColor(.accentColor)
+                Text("ClearBoard")
+                    .font(.headline)
+                Spacer()
+                Button(action: { isExpanded.toggle() }) {
+                    Image(systemName: isExpanded ? "chevron.down" : "chevron.up")
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Color(white: 0.1, opacity: 0.8))
+            
+            if isExpanded {
+                // Tool grid
+                ToolGridView()
+                
+                Divider()
+                    .padding(.horizontal, 8)
+                
+                // Color grid
+                ColorGridView()
+                
+                Divider()
+                    .padding(.horizontal, 8)
+                
+                // Passthrough toggle
+                PassthroughToggle()
+                    .padding(8)
+            }
         }
+        .frame(width: isExpanded ? 280 : 48)
+        .background(VisualEffectView(material: .hudWindow))
+        .clipShape(RoundedRectangle(cornerRadius: 20))
     }
 }
+```
 
-// Or use SwiftUI with notification-based window movement
-.gesture(
-    DragGesture()
-        .onChanged { value in
-            // Post notification to move window
-            NotificationCenter.default.post(
-                name: .moveToolbarWindow,
-                userInfo: ["delta": value.translation]
+### Tool Selection
+```swift
+struct ToolButtonView: View {
+    let tool: ToolType
+    @Binding var selectedTool: ToolType
+    
+    var body: some View {
+        Button(action: { selectedTool = tool }) {
+            VStack(spacing: 4) {
+                Image(systemName: tool.iconName)
+                    .font(.system(size: 16))
+                Text(tool.rawValue)
+                    .font(.system(size: 9))
+            }
+            .frame(width: 44, height: 44)
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(selectedTool == tool ? Color.accentColor.opacity(0.3) : Color.clear)
             )
         }
-)
+        .buttonStyle(.plain)
+    }
+}
+
+extension ToolType {
+    var iconName: String {
+        switch self {
+        case .pen: return "pencil"
+        case .marker: return "highlighter"
+        case .eraser: return "eraser"
+        case .arrow: return "arrow.right"
+        case .rectangle: return "rectangle"
+        case .circle: return "circle"
+        case .laser: return "dot.radiowaves.right"
+        }
+    }
+}
 ```
 
-### Enhanced Color Display
-```
-┌────────────────────────────────────┐
-│ Colors  [🎨]                       │  ← Toggle color picker
-├────────────────────────────────────┤
-│ ● Red        ● Orange              │
-│ ● Yellow     ● Green               │
-│ ● Blue       ● Purple              │
-│ ● Pink       ● White               │
-├────────────────────────────────────┤
-│ ○ Custom Color Picker              │
-│ ┌──────────────────────────────┐   │
-│ │    [Color Picker UI Here]    │   │  ← SwiftUI ColorPicker
-│ └──────────────────────────────┘   │
-└────────────────────────────────────┘
-
-Color Selection:
-- Tap preset color → immediate selection
-- Click palette icon → show/hide ColorPicker
-- ColorPicker uses system native interface
-- Custom color shows as "Custom" with swatch
+### Color Selection
+```swift
+struct ColorSwatchView: View {
+    let color: Color
+    @Binding var selectedColor: Color
+    
+    var body: some View {
+        Button(action: { selectedColor = color }) {
+            HStack(spacing: 6) {
+                Circle()
+                    .fill(color)
+                    .frame(width: 14, height: 14)
+                    .overlay(
+                        Circle()
+                            .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                    )
+                Text(colorName)
+                    .font(.system(size: 10))
+                    .foregroundColor(.primary)
+                Spacer()
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(selectedColor == color ? Color.accentColor.opacity(0.2) : Color.clear)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+    
+    var colorName: String {
+        switch color {
+        case .red: return "Red"
+        case .orange: return "Orange"
+        case .yellow: return "Yellow"
+        case .green: return "Green"
+        case .blue: return "Blue"
+        case .purple: return "Purple"
+        case .pink: return "Pink"
+        case .white: return "White"
+        default: return "Custom"
+        }
+    }
+}
 ```
 
 ### Passthrough Mode
@@ -136,28 +215,29 @@ Color Selection:
 Passthrough mode allows the overlay window to accept clicks, letting you interact with underlying applications without closing ClearBoard.
 
 ```swift
-// Passthrough toggle in toolbar
-PassthroughToggle(isOn: $isPassthrough)
-
-// Implementation
 struct PassthroughToggle: View {
-    @Binding var isOn: Bool
+    @ObservedObject var passthrough: PassthroughController
     
     var body: some View {
-        Button(action: { 
-            withAnimation { isOn.toggle() }
+        HStack(spacing: 8) {
+            Image(systemName: passthrough.isPassthroughEnabled ? "hand.tap.fill" : "hand.tap")
+                .font(.system(size: 12))
+            Text("Passthrough")
+                .font(.system(size: 10, weight: .medium))
+            Spacer()
+            Toggle("", isOn: $passthrough.isPassthroughEnabled)
+                .labelsHidden()
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(
+            Capsule()
+                .fill(passthrough.isPassthroughEnabled ? Color.accentColor : Color.white.opacity(0.1))
+        )
+        .onChange(of: passthrough.isPassthroughEnabled) { _, newValue in
             // Toggle window level and ignoresMouseEvents
-            overlayWindow.ignoresMouseEvents = !isOn
-            overlayWindow.level = isOn ? .normal : .screenSaver
-        }) {
-            HStack(spacing: 6) {
-                Image(systemName: isOn ? "hand.tap.fill" : "hand.tap")
-                    .font(.system(size: 11))
-                Text("Passthrough")
-                    .font(.system(size: 9, weight: .medium))
-            }
-            .padding(.horizontal, 10, vertical: 6)
-            .background(Capsule().fill(isOn ? Color.accentColor : Color.white.opacity(0.1)))
+            OverlayEngine.shared.overlayWindow.ignoresMouseEvents = newValue
+            OverlayEngine.shared.overlayWindow.level = newValue ? .normal : .screenSaver
         }
     }
 }
@@ -165,162 +245,89 @@ struct PassthroughToggle: View {
 
 **Behavior:**
 - When enabled: Window ignores mouse events, clicks pass through to underlying apps
-- Visual indicator: Toggle button turns blue with filled hand icon
+- Visual indicator: Toggle button fills with accent color
 - Keyboard shortcut: ⌘⇧P to toggle
 - Works with toolbar still visible for quick toggle back
 
 ---
 
-## Menu Bar Integration
-```
-┌─────────────────────────────────────────────────────┐
-│🍎|ClearBoard  File  Edit  View  Tools  Window  Help │
-├─────────────────────────────────────────────────────┤
-│                                                      │
-│  [📍] ClearBoard Active                              │
-│  ───────────────────────                            │
-│  ✏️  Draw         ⌘⇧O Toggle                        │
-│  👆  Passthrough  ⌘⇧P Toggle                        │
-│  ───────────────────────                            │
-│  🧹  Clear All    ⌘⇧C                              │
-│  ↩️  Undo         ⌘⇧Z                              │
-│  ↪️  Redo         ⌘⇧⇪Z                             │
-│  ───────────────────────                            │
-│  📷  Export...                                      │
-│  ⚙️  Preferences...                                 │
-└─────────────────────────────────────────────────────┘
-```
+## Keyboard Shortcuts
 
-### Floating Toolbar (Collapsible)
-```
-┌─────────────┐
-│  [✏️ ▼]      │  Current tool + dropdown
-├─────────────┤
-│  [⬛ ▼]      │  Color picker
-├─────────────┤
-│  ●━━━●      │  Stroke width slider
-├─────────────┤
-│  [⟲]        │  Undo/Redo
-├─────────────┤
-│  [✓]        │  Done/Exit
-└─────────────┘
-```
-
-### Color Picker UI
-- System color picker with quick-access palette
-- Opacity slider integrated into color well
-- Recent colors section
-
----
-
-### Passthrough Mode
-
-Passthrough mode allows the overlay window to accept clicks, letting you interact with underlying applications without closing ClearBoard.
-
-```swift
-// Passthrough toggle in toolbar
-PassthroughToggle(isOn: $isPassthrough)
-
-// Implementation
-struct PassthroughToggle: View {
-    @Binding var isOn: Bool
-    
-    var body: some View {
-        Button(action: { 
-            withAnimation { isOn.toggle() }
-            // Toggle window level and ignoresMouseEvents
-            overlayWindow.ignoresMouseEvents = !isOn
-            overlayWindow.level = isOn ? .normal : .screenSaver
-        }) {
-            HStack(spacing: 6) {
-                Image(systemName: isOn ? "hand.tap.fill" : "hand.tap")
-                    .font(.system(size: 12))
-                Text("Passthrough")
-                    .font(.system(size: 10, weight: .medium))
-            }
-            .padding(.horizontal, 10, vertical: 6)
-            .background(Capsule().fill(isOn ? Color.accentColor : Color.white.opacity(0.1)))
-        }
-    }
-}
-```
-
-**Behavior:**
-- When enabled: Window ignores mouse events, clicks pass through to underlying apps
-- Visual indicator: Toggle button turns blue with filled hand icon
-- Keyboard shortcut: ⌘⇧P to toggle
-- Works with toolbar still visible for quick toggle back
+| Shortcut | Action |
+|----------|--------|
+| ⌘⇧O | Toggle overlay visibility |
+| ⌘⇧P | Toggle passthrough mode |
+| ⌘⇧C | Clear all annotations |
+| ⌘⇧Z | Undo last stroke |
 
 ---
 
 ## iPadOS UI Layout
 
-### Floating Action Button (FAB)
-```
-┌─────────────────────────────┐
-│                             │
-│              ○              │  Main FAB
-│            ╱   ╲            │  - Tap: Show tools
-│           ╱     ╲           │  - Long press: Quick toggle
-│          ╱       ╲          │
-│         ●─────────●         │
-│        ╱           ╲        │
-│       ╱  ＋        ╲       │
-│      ╱             ╲      │
-│     ╱               ╲     │
-│    ●─────────────────●    │
-│    │   Tool Palette  │    │
-│    ├─────────────────┤    │
-│    │ ✏️  🖊️  📐  🔴  │    │
-│    ├─────────────────┤    │
-│    │  Stroke  ◐════  │    │
-│    ├─────────────────┤    │
-│    │ 🔄  ↩️  🧹  📷  │    │
-│    └─────────────────┘    │
-└─────────────────────────────┘
-```
+### PencilKit Integration
+```swift
+struct OverlayView: View {
+    @StateObject private var drawingManager = DrawingManager()
+    @State private var canvasView = PKCanvasView()
+    @State private var isPassthrough = false
+    
+    var body: some View {
+        ZStack {
+            // Drawing canvas
+            PKCanvasViewRepresentable(canvasView: $canvasView)
+                .allowsHitTesting(!isPassthrough)
+            
+            // Floating toolbar
+            ToolbarView()
+                .position(x: 80, y: UIScreen.main.bounds.height - 100)
+        }
+    }
+}
 
-### Gesture Controls
-| Gesture | Action |
-|---------|--------|
-| Double-tap FAB | Toggle passthrough mode |
-| Two-finger swipe down | Show/hide toolbar |
-| Pinch | Zoom canvas |
-| Long-press drawing | Context menu (color, stroke) |
+struct PKCanvasViewRepresentable: UIViewRepresentable {
+    @Binding var canvasView: PKCanvasView
+    
+    func makeUIView(context: Context) -> PKCanvasView {
+        let canvas = PKCanvasView()
+        canvas.drawingPolicy = .anyInput
+        canvas.tool = PKInkingTool(.pen, color: .blue, width: 3)
+        canvas.showsVerticalScrollIndicator = false
+        canvas.showsHorizontalScrollIndicator = false
+        return canvas
+    }
+    
+    func updateUIView(_ uiView: PKCanvasView, context: Context) {}
+}
+```
 
 ---
 
-## Tool Designs
+## Drawing Tools
 
 ### Pen Tool
-- **Icon**: Pencil (SF Symbols: `pencil`)
-- **Visual feedback**: Subtle glow while drawing
-- **Pressure curve**: Linear by default, customizable
+- **Icon**: `pencil` (SF Symbols)
+- **Behavior**: Direct drawing with smooth strokes
+- **Pressure**: Optional pressure sensitivity (PencilKit on iPadOS)
 
-### Shape Tools
-```
-┌──────────────────────────────────────┐
-│ Shape Preview (live while dragging)  │
-│                                      │
-│  ┌────────────────────────────────┐  │
-│  │           [   Shape   ]        │  │
-│  │           [   Preview ]        │  │
-│  │                                │  │
-│  └────────────────────────────────┘  │
-│                                      │
-│  Hold ⌥ (Mac) / Option (iPad)        │
-│  → Snap to grid                       │
-│                                      │
-│  Hold ⇧ (Mac) / Shift (iPad)         │
-│  → Proportional shape (square/circle) │
-└──────────────────────────────────────┘
-```
+### Marker Tool
+- **Icon**: `highlighter`
+- **Behavior**: Semi-transparent strokes (40% opacity)
+- **Width**: 2x pen width
+
+### Eraser Tool
+- **Icon**: `eraser`
+- **Behavior**: Removes annotations at stroke location
+
+### Shape Tools (Arrow, Rectangle, Circle)
+- **Behavior**: Drag to create shape with live preview
+- **Modifier keys**:
+  - Hold ⌥: Snap to grid
+  - Hold ⇧: Proportional shape (square/circle)
 
 ### Laser Pointer
-- **Behavior**: Follows cursor/finger with 50px glow radius
-- **Fade**: Smooth 2-second fade out
-- **Visual**: Red dot with animated pulse effect
-- **Sound**: Optional click sound (off by default)
+- **Icon**: `dot.radiowaves.right`
+- **Behavior**: Red glowing dot that follows cursor
+- **Fade**: Smooth 2-second fade out animation
 
 ---
 
@@ -328,13 +335,12 @@ struct PassthroughToggle: View {
 
 ### VoiceOver Support
 ```swift
-// Each interactive element must have proper accessibility
-Button(action: toggleTool) {
+Button(action: selectTool) {
     Image(systemName: "pencil")
 }
 .accessibilityLabel("Pen tool")
 .accessibilityHint("Double-tap to select pen tool")
-.accessibilityAddTraits(.allowsButton)
+.accessibilityAddTraits(.isButton)
 ```
 
 ### Contrast Requirements
@@ -342,30 +348,19 @@ Button(action: toggleTool) {
 - **Stroke on dark backgrounds**: Minimum 3:1 contrast ratio
 - **UI controls**: Follow WCAG 2.1 AA standards
 
-### Motor Accessibility
-- **All gestures have keyboard equivalents**
-- **Toggle switch for passthrough** (macOS)
-- **Minimal fine motor requirements** (large touch targets)
-
 ---
 
 ## Animation Guidelines
 
 ### Tool Selection
 ```swift
-// Smooth scale animation
-toolButton.scaleEffect(isSelected ? 1.1 : 1.0)
-.animation(.spring(response: 0.3, dampingFraction: 0.6), value: isSelected)
+toolButton
+    .scaleEffect(isSelected ? 1.1 : 1.0)
+    .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isSelected)
 ```
-
-### Stroke Drawing
-- **Real-time rendering** at 60fps minimum
-- **Smooth bezier interpolation** for pressure data
-- **Optimized path smoothing** to reduce jitter
 
 ### Mode Transitions
 ```swift
-// Crossfade between annotate/passthrough
 CanvasView()
     .opacity(isPassthrough ? 0.01 : 1.0)
     .animation(.easeInOut(duration: 0.2), value: isPassthrough)
@@ -373,77 +368,30 @@ CanvasView()
 
 ---
 
-## Responsive Behavior
-
-### macOS
-- **Toolbar collapses** when not in use
-- **Menu bar always accessible** (⌘+M shows toolbar)
-- **Hotkeys work regardless of focus**
-
-### iPadOS
-- **Stage Manager**: Adapts to window size
-- **Split View**: Overlay remains topmost
-- **Rotation**: Canvas updates instantly
-
----
-
-## Export Flow
-
-```
-┌─────────────────────────────────────────────────┐
-│              Export Panel                        │
-├─────────────────────────────────────────────────┤
-│  Format:  ○ PNG    ● PDF    ○ SVG               │
-│          ┌───────────────────────┐              │
-│  │Preview│                       │              │
-│  │       │                       │              │
-│  │       │   (Live Preview)      │              │
-│  │       │                       │              │
-│  │       │                       │              │
-│  └───────────────────────────────┘              │
-│  ┌───────────────────────────────────────┐      │
-│  │ Resolution: Auto ▼                    │      │
-│  │ Background: Transparent ○ White ○     │      │
-│  └───────────────────────────────────────┘      │
-│                        [Cancel]  [Export]       │
-└─────────────────────────────────────────────────┘
-```
-
----
-
-## File Structure
+## File Structure (Reference)
 ```
 ClearBoard/
 ├── ClearBoard/
 │   ├── App/
 │   │   ├── ClearBoardApp.swift
-│   │   └── AppDelegate.swift
-│   ├── Views/
-│   │   ├── macOS/
-│   │   │   ├── OverlayWindow.swift
-│   │   │   ├── ToolbarWindow.swift    // NEW: Draggable NSWindow wrapper
-│   │   │   ├── ToolbarView.swift      // SwiftUI toolbar view
-│   │   │   ├── ToolButtonView.swift   // Tool button component
-│   │   │   ├── ColorSwatchView.swift  // Color swatch component
-│   │   │   └── MenuBarManager.swift
-│   │   └── iPadOS/
-│   │       ├── OverlayView.swift
-│   │       ├── FloatingActionButton.swift
-│   │       └── ToolPaletteView.swift
+│   │   └── SettingsManager.swift
 │   ├── Drawing/
-│   │   ├── DrawingCanvas.swift
-│   │   ├── DrawingManager.swift
-│   │   ├── Tool.swift
-│   │   └── ShapeTool.swift
+│   │   ├── DrawingCanvasView.swift
+│   │   └── DrawingManager.swift
+│   ├── Export/
+│   │   └── ExportManager.swift
 │   ├── Overlay/
 │   │   ├── OverlayEngine.swift
 │   │   ├── HotkeyManager.swift
 │   │   └── PassthroughController.swift
-│   └── Export/
-│       ├── ExportManager.swift
-│       └── ScreenCapture.swift
-├── ClearBoardTests/
-├── ClearBoardUITests/
+│   ├── Views/
+│   │   ├── macOS/
+│   │   │   └── ToolbarView.swift
+│   │   └── iPadOS/
+│   │       └── OverlayView.swift
+│   └── Resources/
+│       └── Assets.xcassets/
+├── ClearBoard.xcodeproj/
 └── Resources/
-    └── Assets.xcassets/
+    └── iPadOS-Info.plist
 ```
