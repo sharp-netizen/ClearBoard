@@ -66,20 +66,18 @@ final class OverlayEngine: NSObject, ObservableObject {
     func togglePassthrough() {
         isPassthrough.toggle()
         
-        // Find canvas view and hide/show it
+        // Find canvas view
         if let canvasView = overlayWindow?.contentView?.subviews.first(where: { $0 is DrawingCanvasViewWrapper }) as? DrawingCanvasViewWrapper {
             canvasView.isPassthroughMode = isPassthrough
-            // Hide canvas in passthrough mode so clicks pass through
             canvasView.isHidden = isPassthrough
         }
         
-        // Make window ignore mouse events when in passthrough mode
         overlayWindow?.ignoresMouseEvents = isPassthrough
         
-        // Make window level lower in passthrough mode so apps can receive events
         if isPassthrough {
             overlayWindow?.level = .normal
-            overlayWindow?.alphaValue = 0.05  // Nearly invisible
+            overlayWindow?.alphaValue = 0.05
+            overlayWindow?.orderBack(nil)
         } else {
             overlayWindow?.level = .screenSaver
             overlayWindow?.alphaValue = 1.0
@@ -101,7 +99,13 @@ final class OverlayEngine: NSObject, ObservableObject {
     }
     
     private func createOverlayWindow() {
-        let contentRect = NSScreen.main?.frame ?? .zero
+        // Get the screen where the mouse is, or main screen
+        let mouseLocation = NSEvent.mouseLocation
+        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(mouseLocation) }) ?? NSScreen.main else {
+            return
+        }
+        
+        let contentRect = screen.frame
         
         let window = OverlayWindow(
             contentRect: contentRect,
@@ -112,24 +116,30 @@ final class OverlayEngine: NSObject, ObservableObject {
         window.isOpaque = false
         window.backgroundColor = .clear
         window.hasShadow = false
-        window.level = .screenSaver  // Highest level - above everything
-        window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+        window.level = .screenSaver
+        window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenPrimary]
         window.ignoresMouseEvents = false
-        window.sharingType = .none  // Important for overlay windows
+        window.sharingType = .none
         
         // Container
         let containerView = NSView(frame: contentRect)
         window.contentView = containerView
         
-        // Canvas
+        // Canvas - fills entire screen
         let canvasView = DrawingCanvasViewWrapper(frame: contentRect)
         canvasView.isPassthroughMode = isPassthrough
+        canvasView.isHidden = isPassthrough
         containerView.addSubview(canvasView)
         
-        // Toolbar at TOP-RIGHT with clear LABELS
+        // Position toolbar at TOP-RIGHT corner of THIS screen
         let toolbarWidth: CGFloat = 280
         let toolbarHeight: CGFloat = 80
-        let toolbarView = NSView(frame: NSRect(x: contentRect.width - toolbarWidth - 20, y: contentRect.height - toolbarHeight - 20, width: toolbarWidth, height: toolbarHeight))
+        let toolbarView = NSView(frame: NSRect(
+            x: contentRect.width - toolbarWidth - 20,
+            y: contentRect.height - toolbarHeight - 20,
+            width: toolbarWidth,
+            height: toolbarHeight
+        ))
         toolbarView.wantsLayer = true
         toolbarView.layer?.backgroundColor = NSColor(white: 0.12, alpha: 0.95).cgColor
         toolbarView.layer?.cornerRadius = 12
@@ -143,11 +153,11 @@ final class OverlayEngine: NSObject, ObservableObject {
         toolbarView.addSubview(titleLabel)
         
         // Row 1: Hand + Colors
-        var x: CGFloat = 10
+        var bx: CGFloat = 10
         let row1y: CGFloat = 30
         
         // Hand button with label
-        let handBtn = NSButton(frame: NSRect(x: x, y: row1y, width: 30, height: 30))
+        let handBtn = NSButton(frame: NSRect(x: bx, y: row1y, width: 30, height: 30))
         handBtn.image = NSImage(named: "hand.draw")
         handBtn.imageScaling = .scaleProportionallyDown
         handBtn.bezelStyle = .rounded
@@ -158,17 +168,17 @@ final class OverlayEngine: NSObject, ObservableObject {
         toolbarView.addSubview(handBtn)
         
         let handLabel = NSTextField(labelWithString: "Hand")
-        handLabel.frame = NSRect(x: x, y: row1y - 12, width: 30, height: 12)
+        handLabel.frame = NSRect(x: bx, y: row1y - 12, width: 30, height: 12)
         handLabel.textColor = NSColor.white.withAlphaComponent(0.7)
         handLabel.alignment = .center
         handLabel.font = NSFont.systemFont(ofSize: 9)
         toolbarView.addSubview(handLabel)
-        x += 35
+        bx += 35
         
         // Color buttons with label
         let colors: [NSColor] = [.systemRed, .systemOrange, .systemYellow, .systemGreen, .systemBlue, .systemPurple, .white]
         for color in colors {
-            let btn = NSButton(frame: NSRect(x: x, y: row1y + 6, width: 18, height: 18))
+            let btn = NSButton(frame: NSRect(x: bx, y: row1y + 6, width: 18, height: 18))
             btn.wantsLayer = true
             btn.layer?.backgroundColor = color.cgColor
             btn.layer?.cornerRadius = 7
@@ -179,7 +189,7 @@ final class OverlayEngine: NSObject, ObservableObject {
             btn.target = self
             btn.toolTip = "Select color"
             toolbarView.addSubview(btn)
-            x += 22
+            bx += 22
         }
         
         let colorLabel = NSTextField(labelWithString: "Colors")
@@ -189,10 +199,10 @@ final class OverlayEngine: NSObject, ObservableObject {
         colorLabel.font = NSFont.systemFont(ofSize: 9)
         toolbarView.addSubview(colorLabel)
         
-        x = toolbarWidth - 70
+        bx = toolbarWidth - 70
         
         // Undo button with label
-        let undoBtn = NSButton(frame: NSRect(x: x, y: row1y, width: 30, height: 30))
+        let undoBtn = NSButton(frame: NSRect(x: bx, y: row1y, width: 30, height: 30))
         undoBtn.image = NSImage(named: "arrow.uturn.backward")
         undoBtn.imageScaling = .scaleProportionallyDown
         undoBtn.bezelStyle = .rounded
@@ -202,15 +212,15 @@ final class OverlayEngine: NSObject, ObservableObject {
         toolbarView.addSubview(undoBtn)
         
         let undoLabel = NSTextField(labelWithString: "Undo")
-        undoLabel.frame = NSRect(x: x, y: row1y - 12, width: 30, height: 12)
+        undoLabel.frame = NSRect(x: bx, y: row1y - 12, width: 30, height: 12)
         undoLabel.textColor = NSColor.white.withAlphaComponent(0.7)
         undoLabel.alignment = .center
         undoLabel.font = NSFont.systemFont(ofSize: 9)
         toolbarView.addSubview(undoLabel)
-        x += 35
+        bx += 35
         
         // Clear button with label
-        let clearBtn = NSButton(frame: NSRect(x: x, y: row1y, width: 30, height: 30))
+        let clearBtn = NSButton(frame: NSRect(x: bx, y: row1y, width: 30, height: 30))
         clearBtn.image = NSImage(named: "trash")
         clearBtn.imageScaling = .scaleProportionallyDown
         clearBtn.bezelStyle = .rounded
@@ -221,7 +231,7 @@ final class OverlayEngine: NSObject, ObservableObject {
         toolbarView.addSubview(clearBtn)
         
         let clearLabel = NSTextField(labelWithString: "Clear")
-        clearLabel.frame = NSRect(x: x, y: row1y - 12, width: 30, height: 12)
+        clearLabel.frame = NSRect(x: bx, y: row1y - 12, width: 30, height: 12)
         clearLabel.textColor = NSColor.white.withAlphaComponent(0.7)
         clearLabel.alignment = .center
         clearLabel.font = NSFont.systemFont(ofSize: 9)
@@ -239,9 +249,9 @@ final class OverlayEngine: NSObject, ObservableObject {
         closeBtn.toolTip = "Close Overlay"
         toolbarView.addSubview(closeBtn)
         
-        // Help text at bottom of screen
+        // Help text at bottom of THIS screen
         let helpLabel = NSTextField(labelWithString: "Draw on screen | Cmd+Z = Undo | Cmd+Shift+Z = Redo | ESC = End stroke")
-        helpLabel.frame = NSRect(x: 20, y: 20, width: contentRect.width - 40, height: 16)
+        helpLabel.frame = NSRect(x: 20, y: 30, width: contentRect.width - 40, height: 16)
         helpLabel.textColor = NSColor.white.withAlphaComponent(0.5)
         helpLabel.alignment = .center
         helpLabel.font = NSFont.systemFont(ofSize: 11)
