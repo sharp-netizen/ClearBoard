@@ -131,22 +131,23 @@ final class OverlayEngine: NSObject, ObservableObject {
         canvasView.isPassthroughMode = isPassthrough
         containerView.addSubview(canvasView)
         
-        // Simple toolbar at bottom - top layer (receives clicks first)
-        let toolbarView = NSView(frame: NSRect(x: (contentRect.width - 350) / 2, y: 60, width: 350, height: 44))
+        // Simple toolbar at BOTTOM - top layer (receives clicks first)
+        // GREEN background to make it very visible!
+        let toolbarView = NSView(frame: NSRect(x: (contentRect.width - 350) / 2, y: 50, width: 350, height: 44))
         toolbarView.wantsLayer = true
-        toolbarView.layer?.backgroundColor = NSColor(white: 0.2, alpha: 0.95).cgColor
+        toolbarView.layer?.backgroundColor = NSColor(red: 0.2, green: 0.6, blue: 0.2, alpha: 0.95).cgColor
         toolbarView.layer?.cornerRadius = 8
-        toolbarView.layer?.borderWidth = 1
-        toolbarView.layer?.borderColor = NSColor.white.withAlphaComponent(0.2).cgColor
+        toolbarView.layer?.borderWidth = 2
+        toolbarView.layer?.borderColor = NSColor.white.cgColor
         containerView.toolbarView = toolbarView
         containerView.addSubview(toolbarView)
         
-        // Add label
-        let label = NSTextField(labelWithString: "ClearBoard - Draw on screen | Cmd+Z=Undo | Cmd+Shift+Z=Redo | Esc=End")
-        label.frame = NSRect(x: 0, y: 25, width: contentRect.width, height: 20)
-        label.textColor = NSColor.white.withAlphaComponent(0.6)
+        // Add label ABOVE toolbar
+        let label = NSTextField(labelWithString: "ClearBoard | Cmd+Z=Undo | Cmd+Shift+Z=Redo | ESC=End | Click toolbar below:")
+        label.frame = NSRect(x: 0, y: 100, width: contentRect.width, height: 20)
+        label.textColor = NSColor.white
         label.alignment = .center
-        label.font = NSFont.systemFont(ofSize: 11)
+        label.font = NSFont.boldSystemFont(ofSize: 14)
         containerView.addSubview(label)
         
         // Add toolbar buttons
@@ -173,13 +174,7 @@ final class OverlayEngine: NSObject, ObservableObject {
         toolbarView.addSubview(passthroughBtn)
         x += size + 8
         
-        // Divider
-        let divider1 = NSBox(frame: NSRect(x: x, y: y + 4, width: 1, height: size - 8))
-        divider1.boxType = .separator
-        toolbarView.addSubview(divider1)
-        x += 8
-        
-        // Colors
+        // Colors - with borders
         let colors: [NSColor] = [.systemRed, .systemOrange, .systemYellow, .systemGreen, .systemBlue, .systemPurple, .white]
         for color in colors {
             let btn = NSButton(frame: NSRect(x: x, y: y + 8, width: 14, height: 14))
@@ -187,21 +182,15 @@ final class OverlayEngine: NSObject, ObservableObject {
             btn.layer?.backgroundColor = color.cgColor
             btn.layer?.cornerRadius = 5
             btn.layer?.borderWidth = 1
-            btn.layer?.borderColor = NSColor.black.withAlphaComponent(0.3).cgColor
+            btn.layer?.borderColor = NSColor.black.cgColor
             btn.tag = colors.firstIndex(of: color) ?? 0
             btn.action = #selector(selectColor(_:))
             btn.target = self
-            btn.toolTip = "Select Color"
+            btn.toolTip = "Color"
             toolbarView.addSubview(btn)
             x += 18
         }
         
-        x += 8
-        
-        // Divider
-        let divider2 = NSBox(frame: NSRect(x: x, y: y + 4, width: 1, height: size - 8))
-        divider2.boxType = .separator
-        toolbarView.addSubview(divider2)
         x += 8
         
         // Undo
@@ -229,12 +218,6 @@ final class OverlayEngine: NSObject, ObservableObject {
         toolbarView.addSubview(clearBtn)
         x += size + 8
         
-        // Divider
-        let divider3 = NSBox(frame: NSRect(x: x, y: y + 4, width: 1, height: size - 8))
-        divider3.boxType = .separator
-        toolbarView.addSubview(divider3)
-        x += 8
-        
         // Close
         let closeBtn = NSButton(frame: NSRect(x: x, y: y, width: size, height: size))
         closeBtn.image = NSImage(named: "xmark.circle.fill")
@@ -255,7 +238,7 @@ final class OverlayEngine: NSObject, ObservableObject {
     }
     
     @objc private func selectColor(_ sender: NSButton) {
-        let colors: [NSColor] = [.red, .orange, .yellow, .green, .blue, .purple, .white]
+        let colors: [NSColor] = [.systemRed, .systemOrange, .systemYellow, .systemGreen, .systemBlue, .systemPurple, .white]
         if sender.tag >= 0 && sender.tag < colors.count {
             DrawingManager.shared.strokeSettings.color = colors[sender.tag].cgColor
         }
