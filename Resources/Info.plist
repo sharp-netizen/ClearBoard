@@ -37,6 +37,8 @@
 	<key>NSWindowOrderWantsScreenRecording</key>
 	<true/>
 	<key>NSWindowShouldHideOnFullScreen</key>
+	<false/>
+	<key>NSWindowAllowsToolWindowsOnFullScreen</key>
 	<true/>
 </dict>
 </plist>

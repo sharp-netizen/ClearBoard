@@ -112,9 +112,10 @@ final class OverlayEngine: NSObject, ObservableObject {
         window.isOpaque = false
         window.backgroundColor = .clear
         window.hasShadow = false
-        window.level = .screenSaver
-        window.collectionBehavior = [.canJoinAllSpaces, .stationary]
+        window.level = .screenSaver  // Highest level - above everything
+        window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
         window.ignoresMouseEvents = false
+        window.sharingType = .none  // Important for overlay windows
         
         // Container
         let containerView = NSView(frame: contentRect)
