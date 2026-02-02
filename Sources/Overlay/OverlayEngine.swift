@@ -171,121 +171,146 @@ final class OverlayEngine: NSObject, ObservableObject {
         canvasView.isHidden = isPassthrough
         containerView.addSubview(canvasView)
         
-        let toolbarWidth: CGFloat = 280
-        let toolbarHeight: CGFloat = 80
+        // === ELEGANT TOOLBAR ===
+        let toolbarWidth: CGFloat = 340
+        let toolbarHeight: CGFloat = 110
         let toolbarView = NSView(frame: NSRect(
-            x: contentRect.width - toolbarWidth - 20,
-            y: contentRect.height - toolbarHeight - 20,
+            x: contentRect.width - toolbarWidth - 24,
+            y: contentRect.height - toolbarHeight - 24,
             width: toolbarWidth,
             height: toolbarHeight
         ))
         toolbarView.wantsLayer = true
-        toolbarView.layer?.backgroundColor = NSColor(white: 0.12, alpha: 0.95).cgColor
-        toolbarView.layer?.cornerRadius = 12
+        // Modern dark gradient background
+        toolbarView.layer?.backgroundColor = NSColor(white: 0.08, alpha: 0.95).cgColor
+        toolbarView.layer?.cornerRadius = 20
+        toolbarView.layer?.shadowColor = NSColor.black.cgColor
+        toolbarView.layer?.shadowOpacity = 0.4
+        toolbarView.layer?.shadowOffset = CGSize(width: 0, height: 8)
+        toolbarView.layer?.shadowRadius = 20
         containerView.addSubview(toolbarView)
         
-        let titleLabel = NSTextField(labelWithString: "ClearBoard Toolbar")
-        titleLabel.frame = NSRect(x: 10, y: toolbarHeight - 22, width: toolbarWidth - 20, height: 16)
+        // Title with accent
+        let titleLabel = NSTextField(labelWithString: "ClearBoard")
+        titleLabel.frame = NSRect(x: 20, y: toolbarHeight - 32, width: toolbarWidth - 40, height: 22)
         titleLabel.textColor = NSColor.white
-        titleLabel.font = NSFont.boldSystemFont(ofSize: 12)
+        titleLabel.font = NSFont.systemFont(ofSize: 14, weight: .bold)
         toolbarView.addSubview(titleLabel)
         
-        var bx: CGFloat = 10
-        let row1y: CGFloat = 30
+        // Accent bar on left
+        let accentBar = NSBox(frame: NSRect(x: 0, y: 0, width: 4, height: toolbarHeight))
+        accentBar.boxType = .custom
+        accentBar.fillColor = NSColor.systemBlue
+        accentBar.borderColor = NSColor.clear
+        toolbarView.addSubview(accentBar)
         
-        let handBtn = NSButton(frame: NSRect(x: bx, y: row1y, width: 30, height: 30))
+        // Subtle divider
+        let divider = NSBox(frame: NSRect(x: 20, y: toolbarHeight - 36, width: toolbarWidth - 40, height: 1))
+        divider.boxType = .separator
+        divider.borderColor = NSColor.white.withAlphaComponent(0.08)
+        toolbarView.addSubview(divider)
+        
+        // === ROW 1: Tools ===
+        var bx: CGFloat = 36
+        let row1y: CGFloat = 42
+        
+        // Hand/Passthrough button
+        let handBtn = NSButton(frame: NSRect(x: bx, y: row1y, width: 40, height: 40))
         handBtn.image = NSImage(named: "hand.draw")
         handBtn.imageScaling = .scaleProportionallyDown
         handBtn.bezelStyle = .rounded
+        handBtn.wantsLayer = true
+        handBtn.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.08).cgColor
+        handBtn.layer?.cornerRadius = 10
         handBtn.action = #selector(togglePassthroughAction)
         handBtn.target = self
         handBtn.tag = 0
-        handBtn.toolTip = "Hand: Toggle Passthrough mode"
+        handBtn.toolTip = "Toggle Passthrough mode"
         toolbarView.addSubview(handBtn)
+        bx += 48
         
-        let handLabel = NSTextField(labelWithString: "Hand")
-        handLabel.frame = NSRect(x: bx, y: row1y - 12, width: 30, height: 12)
-        handLabel.textColor = NSColor.white.withAlphaComponent(0.7)
-        handLabel.alignment = .center
-        handLabel.font = NSFont.systemFont(ofSize: 9)
-        toolbarView.addSubview(handLabel)
-        bx += 35
+        // Color palette
+        let colors: [NSColor] = [
+            NSColor(red: 1.0, green: 0.23, blue: 0.19, alpha: 1.0),  // Red
+            NSColor(red: 1.0, green: 0.58, blue: 0.0, alpha: 1.0),   // Orange
+            NSColor(red: 1.0, green: 0.78, blue: 0.0, alpha: 1.0),   // Yellow
+            NSColor(red: 0.2, green: 0.68, blue: 0.44, alpha: 1.0),  // Green
+            NSColor(red: 0.0, green: 0.48, blue: 1.0, alpha: 1.0),   // Blue
+            NSColor(red: 0.69, green: 0.32, blue: 0.87, alpha: 1.0), // Purple
+            NSColor.white
+        ]
         
-        let colors: [NSColor] = [.systemRed, .systemOrange, .systemYellow, .systemGreen, .systemBlue, .systemPurple, .white]
         for color in colors {
-            let btn = NSButton(frame: NSRect(x: bx, y: row1y + 6, width: 18, height: 18))
+            let btn = NSButton(frame: NSRect(x: bx, y: row1y + 8, width: 24, height: 24))
             btn.wantsLayer = true
             btn.layer?.backgroundColor = color.cgColor
-            btn.layer?.cornerRadius = 7
-            btn.layer?.borderWidth = 1
-            btn.layer?.borderColor = NSColor.black.cgColor
+            btn.layer?.cornerRadius = 12
+            btn.layer?.borderWidth = 2
+            btn.layer?.borderColor = NSColor.black.withAlphaComponent(0.15).cgColor
+            btn.layer?.shadowColor = NSColor.black.cgColor
+            btn.layer?.shadowOpacity = 0.25
+            btn.layer?.shadowOffset = CGSize(width: 0, height: 2)
+            btn.layer?.shadowRadius = 3
             btn.tag = colors.firstIndex(of: color) ?? 0
             btn.action = #selector(selectColor(_:))
             btn.target = self
             btn.toolTip = "Select color"
             toolbarView.addSubview(btn)
-            bx += 22
+            bx += 30
         }
         
-        let colorLabel = NSTextField(labelWithString: "Colors")
-        colorLabel.frame = NSRect(x: 50, y: row1y - 12, width: 100, height: 12)
-        colorLabel.textColor = NSColor.white.withAlphaComponent(0.7)
-        colorLabel.alignment = .center
-        colorLabel.font = NSFont.systemFont(ofSize: 9)
-        toolbarView.addSubview(colorLabel)
+        // === ROW 2: Actions ===
+        bx = toolbarWidth - 136
         
-        bx = toolbarWidth - 70
-        
-        let undoBtn = NSButton(frame: NSRect(x: bx, y: row1y, width: 30, height: 30))
-        undoBtn.image = NSImage(named: "arrow.uturn.backward")
+        // Undo button
+        let undoBtn = NSButton(frame: NSRect(x: bx, y: row1y, width: 40, height: 40))
+        undoBtn.image = NSImage(systemSymbolName: "arrow.uturn.backward", accessibilityDescription: "Undo")
         undoBtn.imageScaling = .scaleProportionallyDown
         undoBtn.bezelStyle = .rounded
+        undoBtn.wantsLayer = true
+        undoBtn.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.08).cgColor
+        undoBtn.layer?.cornerRadius = 10
         undoBtn.action = #selector(undoAction)
         undoBtn.target = self
         undoBtn.toolTip = "Undo (Cmd+Z)"
         toolbarView.addSubview(undoBtn)
+        bx += 48
         
-        let undoLabel = NSTextField(labelWithString: "Undo")
-        undoLabel.frame = NSRect(x: bx, y: row1y - 12, width: 30, height: 12)
-        undoLabel.textColor = NSColor.white.withAlphaComponent(0.7)
-        undoLabel.alignment = .center
-        undoLabel.font = NSFont.systemFont(ofSize: 9)
-        toolbarView.addSubview(undoLabel)
-        bx += 35
-        
-        let clearBtn = NSButton(frame: NSRect(x: bx, y: row1y, width: 30, height: 30))
-        clearBtn.image = NSImage(named: "trash")
+        // Clear button
+        let clearBtn = NSButton(frame: NSRect(x: bx, y: row1y, width: 40, height: 40))
+        clearBtn.image = NSImage(systemSymbolName: "trash", accessibilityDescription: "Clear")
         clearBtn.imageScaling = .scaleProportionallyDown
         clearBtn.bezelStyle = .rounded
-        clearBtn.contentTintColor = .systemRed
+        clearBtn.wantsLayer = true
+        clearBtn.layer?.backgroundColor = NSColor.systemRed.withAlphaComponent(0.15).cgColor
+        clearBtn.layer?.cornerRadius = 10
+        clearBtn.contentTintColor = NSColor(red: 1.0, green: 0.23, blue: 0.19, alpha: 1.0)
         clearBtn.action = #selector(clearAction)
         clearBtn.target = self
         clearBtn.toolTip = "Clear All"
         toolbarView.addSubview(clearBtn)
+        bx += 48
         
-        let clearLabel = NSTextField(labelWithString: "Clear")
-        clearLabel.frame = NSRect(x: bx, y: row1y - 12, width: 30, height: 12)
-        clearLabel.textColor = NSColor.white.withAlphaComponent(0.7)
-        clearLabel.alignment = .center
-        clearLabel.font = NSFont.systemFont(ofSize: 9)
-        toolbarView.addSubview(clearLabel)
-        
-        let closeBtn = NSButton(frame: NSRect(x: toolbarWidth - 30, y: toolbarHeight - 25, width: 20, height: 20))
-        closeBtn.image = NSImage(named: "xmark.circle.fill")
+        // Close button
+        let closeBtn = NSButton(frame: NSRect(x: bx, y: row1y, width: 40, height: 40))
+        closeBtn.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: "Close")
         closeBtn.imageScaling = .scaleProportionallyDown
-        closeBtn.bezelStyle = .texturedSquare
-        closeBtn.isBordered = false
-        closeBtn.contentTintColor = NSColor.white.withAlphaComponent(0.5)
+        closeBtn.bezelStyle = .rounded
+        closeBtn.wantsLayer = true
+        closeBtn.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.08).cgColor
+        closeBtn.layer?.cornerRadius = 10
+        closeBtn.contentTintColor = NSColor.white.withAlphaComponent(0.6)
         closeBtn.action = #selector(closeAction)
         closeBtn.target = self
         closeBtn.toolTip = "Close Overlay"
         toolbarView.addSubview(closeBtn)
         
-        let helpLabel = NSTextField(labelWithString: "Draw on screen | Cmd+Z = Undo | Cmd+Shift+Z = Redo | ESC = End stroke")
-        helpLabel.frame = NSRect(x: 20, y: 30, width: contentRect.width - 40, height: 16)
-        helpLabel.textColor = NSColor.white.withAlphaComponent(0.5)
+        // Help text at bottom
+        let helpLabel = NSTextField(labelWithString: "Draw anywhere • Cmd+Z = Undo • Cmd+Shift+Z = Redo • ESC = End")
+        helpLabel.frame = NSRect(x: 20, y: 8, width: contentRect.width - 40, height: 18)
+        helpLabel.textColor = NSColor.white.withAlphaComponent(0.4)
         helpLabel.alignment = .center
-        helpLabel.font = NSFont.systemFont(ofSize: 11)
+        helpLabel.font = NSFont.systemFont(ofSize: 11, weight: .medium)
         containerView.addSubview(helpLabel)
         
         overlayWindow = window
@@ -294,13 +319,43 @@ final class OverlayEngine: NSObject, ObservableObject {
     @objc private func togglePassthroughAction(_ sender: NSButton) {
         sender.tag = sender.tag == 0 ? 1 : 0
         sender.image = NSImage(named: sender.tag == 0 ? "hand.draw" : "hand.point.up.left")
+        
+        // Animate button background
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.2
+            sender.layer?.backgroundColor = sender.tag == 0 
+                ? NSColor.white.withAlphaComponent(0.08).cgColor
+                : NSColor.systemGreen.withAlphaComponent(0.2).cgColor
+        }
+        
         togglePassthrough()
     }
     
     @objc private func selectColor(_ sender: NSButton) {
-        let colors: [NSColor] = [.systemRed, .systemOrange, .systemYellow, .systemGreen, .systemBlue, .systemPurple, .white]
+        let colors: [NSColor] = [
+            NSColor(red: 1.0, green: 0.23, blue: 0.19, alpha: 1.0),
+            NSColor(red: 1.0, green: 0.58, blue: 0.0, alpha: 1.0),
+            NSColor(red: 1.0, green: 0.78, blue: 0.0, alpha: 1.0),
+            NSColor(red: 0.2, green: 0.68, blue: 0.44, alpha: 1.0),
+            NSColor(red: 0.0, green: 0.48, blue: 1.0, alpha: 1.0),
+            NSColor(red: 0.69, green: 0.32, blue: 0.87, alpha: 1.0),
+            NSColor.white
+        ]
         if sender.tag >= 0 && sender.tag < colors.count {
             DrawingManager.shared.strokeSettings.color = colors[sender.tag].cgColor
+            
+            // Animate selection
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.1
+                sender.layer?.borderWidth = 4
+                sender.layer?.borderColor = NSColor.systemBlue.cgColor
+            }
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.2
+                context.completionHandler = {
+                    sender.layer?.borderWidth = 2
+                }
+            }
         }
     }
     
