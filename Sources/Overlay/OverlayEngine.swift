@@ -65,13 +65,23 @@ final class OverlayEngine: NSObject, ObservableObject {
     
     func togglePassthrough() {
         isPassthrough.toggle()
+        
+        // Update canvas passthrough mode
         if let canvasView = overlayWindow?.contentView?.subviews.first(where: { $0 is DrawingCanvasViewWrapper }) as? DrawingCanvasViewWrapper {
             canvasView.isPassthroughMode = isPassthrough
         }
-        overlayWindow?.alphaValue = isPassthrough ? 0.3 : 1.0
+        
+        // Make window ignore mouse events when in passthrough mode
+        overlayWindow?.ignoresMouseEvents = isPassthrough
+        
+        // Dim the overlay to show it's in passthrough mode
+        overlayWindow?.alphaValue = isPassthrough ? 0.1 : 1.0
+        
         if isPassthrough {
+            // Move to back so other windows can be clicked
             overlayWindow?.orderBack(nil)
         } else {
+            // Bring back to front
             overlayWindow?.orderFrontRegardless()
         }
     }

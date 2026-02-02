@@ -86,6 +86,14 @@ final class DrawingCanvasViewWrapper: NSView {
     
     override var acceptsFirstResponder: Bool { true }
     
+    override func hitTest(_ point: CGPoint) -> NSView? {
+        // In passthrough mode, don't capture any mouse events
+        if isPassthroughMode {
+            return nil
+        }
+        return super.hitTest(point)
+    }
+    
     override func keyDown(with event: NSEvent) {
         // Cmd+Z = Undo
         if event.modifierFlags.contains(.command) && event.keyCode == 6 {
