@@ -67,7 +67,6 @@ final class OverlayEngine: NSObject, ObservableObject {
     func togglePassthrough() {
         isPassthrough.toggle()
         
-        // Find canvas view
         if let canvasView = overlayWindow?.contentView?.subviews.first(where: { $0 is DrawingCanvasViewWrapper }) as? DrawingCanvasViewWrapper {
             canvasView.isPassthroughMode = isPassthrough
             canvasView.isHidden = isPassthrough
@@ -89,42 +88,36 @@ final class OverlayEngine: NSObject, ObservableObject {
     private func setupStatusBar() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         
-        if let button = statusItem?.button {
-            // Use SF Symbol for reliable icon
-            button.image = NSImage(systemSymbolName: "scribble", accessibilityDescription: "ClearBoard")
-            button.image?.size = NSSize(width: 18, height: 18)
-            
-            // Create menu
-            let menu = NSMenu()
-            
-            // Show Overlay item
-            let showItem = NSMenuItem(title: "Show Overlay", action: #selector(toggleOverlay), keyEquivalent: "o")
-            showItem.keyEquivalentModifierMask = [.command, .shift]
-            menu.addItem(showItem)
-            
-            // Toggle Passthrough
-            let passthroughItem = NSMenuItem(title: "Toggle Passthrough", action: #selector(togglePassthroughMenu), keyEquivalent: "p")
-            passthroughItem.keyEquivalentModifierMask = [.command, .shift]
-            menu.addItem(passthroughItem)
-            
-            menu.addItem(NSMenuItem.separator())
-            
-            // Clear Drawing
-            let clearItem = NSMenuItem(title: "Clear Drawing", action: #selector(clearDrawing), keyEquivalent: "")
-            menu.addItem(clearItem)
-            
-            menu.addItem(NSMenuItem.separator())
-            
-            // Quit
-            let quitItem = NSMenuItem(title: "Quit ClearBoard", action: #selector(quitApp), keyEquivalent: "q")
-            menu.addItem(quitItem)
-            
-            statusItem?.menu = menu
-        }
-    }
-    
-    @objc private func statusBarClicked() {
-        toggle()
+        guard let button = statusItem?.button else { return }
+        
+        button.image = NSImage(systemSymbolName: "scribble", accessibilityDescription: "ClearBoard")
+        button.image?.size = NSSize(width: 18, height: 18)
+        
+        let menu = NSMenu()
+        
+        let showItem = NSMenuItem(title: "Show Overlay", action: #selector(toggleOverlay), keyEquivalent: "o")
+        showItem.keyEquivalentModifierMask = [.command, .shift]
+        showItem.target = self
+        menu.addItem(showItem)
+        
+        let passthroughItem = NSMenuItem(title: "Toggle Passthrough", action: #selector(togglePassthroughMenu), keyEquivalent: "p")
+        passthroughItem.keyEquivalentModifierMask = [.command, .shift]
+        passthroughItem.target = self
+        menu.addItem(passthroughItem)
+        
+        menu.addItem(NSMenuItem.separator())
+        
+        let clearItem = NSMenuItem(title: "Clear Drawing", action: #selector(clearDrawing), keyEquivalent: "")
+        clearItem.target = self
+        menu.addItem(clearItem)
+        
+        menu.addItem(NSMenuItem.separator())
+        
+        let quitItem = NSMenuItem(title: "Quit ClearBoard", action: #selector(quitApp), keyEquivalent: "q")
+        quitItem.target = self
+        menu.addItem(quitItem)
+        
+        statusItem?.menu = menu
     }
     
     @objc private func toggleOverlay() {
@@ -149,7 +142,6 @@ final class OverlayEngine: NSObject, ObservableObject {
     }
     
     private func createOverlayWindow() {
-        // Get the screen where the mouse is, or main screen
         let mouseLocation = NSEvent.mouseLocation
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(mouseLocation) }) ?? NSScreen.main else {
             return
@@ -166,22 +158,19 @@ final class OverlayEngine: NSObject, ObservableObject {
         window.isOpaque = false
         window.backgroundColor = .clear
         window.hasShadow = false
-        window.level = NSWindow.Level(rawValue: Int(CGShieldingWindowLevel()))  // Highest possible
+        window.level = NSWindow.Level(rawValue: Int(CGShieldingWindowLevel()))
         window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenPrimary, .fullScreenAuxiliary]
         window.ignoresMouseEvents = false
         window.sharingType = .none
         
-        // Container
         let containerView = NSView(frame: contentRect)
         window.contentView = containerView
         
-        // Canvas - fills entire screen
         let canvasView = DrawingCanvasViewWrapper(frame: contentRect)
         canvasView.isPassthroughMode = isPassthrough
         canvasView.isHidden = isPassthrough
         containerView.addSubview(canvasView)
         
-        // Position toolbar at TOP-RIGHT corner of THIS screen
         let toolbarWidth: CGFloat = 280
         let toolbarHeight: CGFloat = 80
         let toolbarView = NSView(frame: NSRect(
@@ -195,18 +184,15 @@ final class OverlayEngine: NSObject, ObservableObject {
         toolbarView.layer?.cornerRadius = 12
         containerView.addSubview(toolbarView)
         
-        // Title label
         let titleLabel = NSTextField(labelWithString: "ClearBoard Toolbar")
         titleLabel.frame = NSRect(x: 10, y: toolbarHeight - 22, width: toolbarWidth - 20, height: 16)
         titleLabel.textColor = NSColor.white
         titleLabel.font = NSFont.boldSystemFont(ofSize: 12)
         toolbarView.addSubview(titleLabel)
         
-        // Row 1: Hand + Colors
         var bx: CGFloat = 10
         let row1y: CGFloat = 30
         
-        // Hand button with label
         let handBtn = NSButton(frame: NSRect(x: bx, y: row1y, width: 30, height: 30))
         handBtn.image = NSImage(named: "hand.draw")
         handBtn.imageScaling = .scaleProportionallyDown
@@ -225,7 +211,6 @@ final class OverlayEngine: NSObject, ObservableObject {
         toolbarView.addSubview(handLabel)
         bx += 35
         
-        // Color buttons with label
         let colors: [NSColor] = [.systemRed, .systemOrange, .systemYellow, .systemGreen, .systemBlue, .systemPurple, .white]
         for color in colors {
             let btn = NSButton(frame: NSRect(x: bx, y: row1y + 6, width: 18, height: 18))
@@ -251,7 +236,6 @@ final class OverlayEngine: NSObject, ObservableObject {
         
         bx = toolbarWidth - 70
         
-        // Undo button with label
         let undoBtn = NSButton(frame: NSRect(x: bx, y: row1y, width: 30, height: 30))
         undoBtn.image = NSImage(named: "arrow.uturn.backward")
         undoBtn.imageScaling = .scaleProportionallyDown
@@ -269,7 +253,6 @@ final class OverlayEngine: NSObject, ObservableObject {
         toolbarView.addSubview(undoLabel)
         bx += 35
         
-        // Clear button with label
         let clearBtn = NSButton(frame: NSRect(x: bx, y: row1y, width: 30, height: 30))
         clearBtn.image = NSImage(named: "trash")
         clearBtn.imageScaling = .scaleProportionallyDown
@@ -287,7 +270,6 @@ final class OverlayEngine: NSObject, ObservableObject {
         clearLabel.font = NSFont.systemFont(ofSize: 9)
         toolbarView.addSubview(clearLabel)
         
-        // Close button
         let closeBtn = NSButton(frame: NSRect(x: toolbarWidth - 30, y: toolbarHeight - 25, width: 20, height: 20))
         closeBtn.image = NSImage(named: "xmark.circle.fill")
         closeBtn.imageScaling = .scaleProportionallyDown
@@ -299,7 +281,6 @@ final class OverlayEngine: NSObject, ObservableObject {
         closeBtn.toolTip = "Close Overlay"
         toolbarView.addSubview(closeBtn)
         
-        // Help text at bottom of THIS screen
         let helpLabel = NSTextField(labelWithString: "Draw on screen | Cmd+Z = Undo | Cmd+Shift+Z = Redo | ESC = End stroke")
         helpLabel.frame = NSRect(x: 20, y: 30, width: contentRect.width - 40, height: 16)
         helpLabel.textColor = NSColor.white.withAlphaComponent(0.5)
