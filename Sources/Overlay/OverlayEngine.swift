@@ -88,15 +88,65 @@ final class OverlayEngine: NSObject, ObservableObject {
     
     private func setupStatusBar() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        
         if let button = statusItem?.button {
             button.image = NSImage(named: "scribble.variable")
+            button.image?.size = NSSize(width: 18, height: 18)
             button.action = #selector(statusBarClicked)
             button.target = self
+            
+            // Create menu
+            let menu = NSMenu()
+            
+            // Show Overlay item
+            let showItem = NSMenuItem(title: "Show Overlay", action: #selector(toggleOverlay), keyEquivalent: "o")
+            showItem.keyEquivalentModifierMask = [.command, .shift]
+            menu.addItem(showItem)
+            
+            // Toggle Passthrough
+            let passthroughItem = NSMenuItem(title: "Toggle Passthrough", action: #selector(togglePassthroughMenu), keyEquivalent: "p")
+            passthroughItem.keyEquivalentModifierMask = [.command, .shift]
+            menu.addItem(passthroughItem)
+            
+            menu.addItem(NSMenuItem.separator())
+            
+            // Clear Drawing
+            let clearItem = NSMenuItem(title: "Clear Drawing", action: #selector(clearDrawing), keyEquivalent: "")
+            menu.addItem(clearItem)
+            
+            menu.addItem(NSMenuItem.separator())
+            
+            // Quit
+            let quitItem = NSMenuItem(title: "Quit ClearBoard", action: #selector(quitApp), keyEquivalent: "q")
+            menu.addItem(quitItem)
+            
+            statusItem?.menu = menu
         }
     }
     
     @objc private func statusBarClicked() {
         toggle()
+    }
+    
+    @objc private func toggleOverlay() {
+        toggle()
+    }
+    
+    @objc private func togglePassthroughMenu() {
+        if isActive {
+            togglePassthrough()
+        } else {
+            activate()
+            togglePassthrough()
+        }
+    }
+    
+    @objc private func clearDrawing() {
+        DrawingManager.shared.clear()
+    }
+    
+    @objc private func quitApp() {
+        NSApplication.shared.terminate(nil)
     }
     
     private func createOverlayWindow() {
