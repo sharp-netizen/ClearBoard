@@ -24,22 +24,41 @@ final class LaserPointerManager: ObservableObject {
 // MARK: - Drawing Canvas Wrapper for macOS
 #if os(macOS)
 import AppKit
+import Combine
 
 final class DrawingCanvasViewWrapper: NSView {
     private let drawingManager = DrawingManager.shared
     private var laserPointer = LaserPointerManager()
     var isPassthroughMode = false
     
+    private var cancellables = Set<AnyCancellable>()
+    
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         wantsLayer = true
         layer?.backgroundColor = .clear
+        setupObservation()
     }
     
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         wantsLayer = true
         layer?.backgroundColor = .clear
+        setupObservation()
+    }
+    
+    private func setupObservation() {
+        // Observe elements changes to redraw when undo/clear happens
+        drawingManager.$elements
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.needsDisplay = true
+            }
+            .store(in: &cancellables)
+    }
+    
+    deinit {
+        cancellables.removeAll()
     }
     
     override func mouseDown(with event: NSEvent) {
