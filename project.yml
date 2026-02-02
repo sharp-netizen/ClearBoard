@@ -3,6 +3,7 @@ options:
   bundleIdPrefix: com.clearboard
   deploymentTarget:
     macOS: "14.0"
+    iOS: "16.0"
   xcodeVersion: "15.0"
   generateEmptyDirectories: true
 
@@ -15,7 +16,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
 
 targets:
-  ClearBoard:
+  ClearBoard (macOS):
     type: application
     platform: macOS
     sources:
@@ -57,15 +58,59 @@ targets:
     preBuildScripts: []
     postBuildScripts: []
 
+  ClearBoard (iPad):
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Sources
+        excludes:
+          - "**/.DS_Store"
+          - "**/macOS/**"
+          - "**/Overlay/HotkeyManager.swift"
+          - "**/Overlay/PassthroughController.swift"
+      - path: Resources
+        excludes:
+          - "**/.DS_Store"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.clearboard.app.ipad
+        INFOPLIST_FILE: Resources/iPadOS-Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "2"  # iPad only
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+      configs:
+        Debug:
+          SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
+          SWIFT_COMPILATION_MODE: wholemodule
+    preBuildScripts: []
+    postBuildScripts: []
+
 schemes:
-  ClearBoard:
+  ClearBoard (macOS):
     build:
       targets:
-        ClearBoard: all
+        ClearBoard (macOS): all
     run:
       config: Debug
       commandLineArguments:
         "-AppleLanguages": "(en)"
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+
+  ClearBoard (iPad):
+    build:
+      targets:
+        ClearBoard (iPad): all
+    run:
+      config: Debug
     profile:
       config: Release
     analyze:

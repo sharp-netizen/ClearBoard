@@ -7,28 +7,45 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		2C5DBE5A0B5D027978C4704B /* ClearBoardApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3BA77560F06AD3820DF701B /* ClearBoardApp.swift */; };
-		35AE341AF8824DA4E112C884 /* OverlayEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 631968DE185ACB6D59BF52EC /* OverlayEngine.swift */; };
-		391048F2205035AC5D56A81B /* ExportManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18705E7BCB9DB1A8511944E3 /* ExportManager.swift */; };
-		8BB044AAE4B8FA54F0D20B7A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 25F288AA43BECA6DB49F959D /* Assets.xcassets */; };
-		94DBA2FEBACCBB5D8EAE1067 /* HotkeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F37DE7167C9D050DC3BAAD2 /* HotkeyManager.swift */; };
-		D8E342A5DA45FF5FC984105A /* SettingsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD6AD4C965D6CC97BFB77CD1 /* SettingsManager.swift */; };
-		DA04305F2C492DB1F7472CAF /* DrawingCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB49D03611B54BE7E479BF1E /* DrawingCanvasView.swift */; };
-		ED17132FF295FE9F82F8C94C /* DrawingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92D53E3EB5870604AD6EF9DD /* DrawingManager.swift */; };
+		0B81C59ADC5ABA63D70B8BF1 /* OverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8F60E07B17EAA204EA44885 /* OverlayView.swift */; };
+		1400D35A28613657C42BB14F /* ClearBoardApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3BA77560F06AD3820DF701B /* ClearBoardApp.swift */; };
+		2EDA15B527B80B664BFC12A3 /* Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 59557F1584AEED6DD5F78968 /* Info.plist */; };
+		3990C05321ED74D1779B5AD5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 25F288AA43BECA6DB49F959D /* Assets.xcassets */; };
+		518F83FD81B4921E99A7DD11 /* ClearBoardApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3BA77560F06AD3820DF701B /* ClearBoardApp.swift */; };
+		52E827ABB8D27A188092C95E /* DrawingCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB49D03611B54BE7E479BF1E /* DrawingCanvasView.swift */; };
+		66A2BA6138248018FE07E3B5 /* OverlayEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 631968DE185ACB6D59BF52EC /* OverlayEngine.swift */; };
+		67626BD3A39D60D239D21966 /* OverlayEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 631968DE185ACB6D59BF52EC /* OverlayEngine.swift */; };
+		735F61A7AF6560C5F6B191D9 /* ExportManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18705E7BCB9DB1A8511944E3 /* ExportManager.swift */; };
+		7C08B5980D3A08EDED7F8DDD /* PassthroughController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7B37593BD1E591B605BE73E /* PassthroughController.swift */; };
+		9231649E32606D320E27F7DC /* iPadOS-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = EFE04682C2FC70443B2CA9D3 /* iPadOS-Info.plist */; };
+		9903431166079DED899EDB5B /* DrawingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92D53E3EB5870604AD6EF9DD /* DrawingManager.swift */; };
+		B2F8315A5FB6BBAA565EFFCA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 25F288AA43BECA6DB49F959D /* Assets.xcassets */; };
+		B883458F135C9FFBB02B6BA2 /* DrawingCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB49D03611B54BE7E479BF1E /* DrawingCanvasView.swift */; };
+		BC0BB66AB35A9CB5FA145A93 /* SettingsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD6AD4C965D6CC97BFB77CD1 /* SettingsManager.swift */; };
+		BE6932E0E0F6F427457D9718 /* DrawingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92D53E3EB5870604AD6EF9DD /* DrawingManager.swift */; };
+		C431329378FA65467E2A65AB /* ToolbarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70DA23D05BAB1918832D0767 /* ToolbarView.swift */; };
+		D7ACE4A3A68638207FC949B5 /* HotkeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F37DE7167C9D050DC3BAAD2 /* HotkeyManager.swift */; };
+		EA8DCF235BB55099BE2B7281 /* ExportManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18705E7BCB9DB1A8511944E3 /* ExportManager.swift */; };
+		EF2053379D2CB5D1F12C5492 /* SettingsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD6AD4C965D6CC97BFB77CD1 /* SettingsManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		18705E7BCB9DB1A8511944E3 /* ExportManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportManager.swift; sourceTree = "<group>"; };
 		25F288AA43BECA6DB49F959D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		3A4584F7B4543E378B3966F3 /* ClearBoard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ClearBoard.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		28813FCE54145D8281820292 /* ClearBoard (macOS).app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "ClearBoard (macOS).app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		59557F1584AEED6DD5F78968 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		631968DE185ACB6D59BF52EC /* OverlayEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayEngine.swift; sourceTree = "<group>"; };
+		70DA23D05BAB1918832D0767 /* ToolbarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarView.swift; sourceTree = "<group>"; };
 		7F37DE7167C9D050DC3BAAD2 /* HotkeyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyManager.swift; sourceTree = "<group>"; };
 		92D53E3EB5870604AD6EF9DD /* DrawingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingManager.swift; sourceTree = "<group>"; };
 		BD6AD4C965D6CC97BFB77CD1 /* SettingsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsManager.swift; sourceTree = "<group>"; };
+		C7B37593BD1E591B605BE73E /* PassthroughController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassthroughController.swift; sourceTree = "<group>"; };
+		C8F60E07B17EAA204EA44885 /* OverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayView.swift; sourceTree = "<group>"; };
 		D3BA77560F06AD3820DF701B /* ClearBoardApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClearBoardApp.swift; sourceTree = "<group>"; };
 		D97F73D7098B80EA5E540490 /* ClearBoard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ClearBoard.entitlements; sourceTree = "<group>"; };
+		DB171AECB5256A551672D452 /* ClearBoard (iPad).app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "ClearBoard (iPad).app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		DB49D03611B54BE7E479BF1E /* DrawingCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingCanvasView.swift; sourceTree = "<group>"; };
+		EFE04682C2FC70443B2CA9D3 /* iPadOS-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "iPadOS-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -37,8 +54,17 @@
 			children = (
 				7F37DE7167C9D050DC3BAAD2 /* HotkeyManager.swift */,
 				631968DE185ACB6D59BF52EC /* OverlayEngine.swift */,
+				C7B37593BD1E591B605BE73E /* PassthroughController.swift */,
 			);
 			path = Overlay;
+			sourceTree = "<group>";
+		};
+		3CB157B0D9A89304B75E737E /* iPadOS */ = {
+			isa = PBXGroup;
+			children = (
+				C8F60E07B17EAA204EA44885 /* OverlayView.swift */,
+			);
+			path = iPadOS;
 			sourceTree = "<group>";
 		};
 		4562CD0937E6FBD3BD30C3EB /* Export */ = {
@@ -83,6 +109,7 @@
 		9DAE8C958130AC0D4742AAA9 /* macOS */ = {
 			isa = PBXGroup;
 			children = (
+				70DA23D05BAB1918832D0767 /* ToolbarView.swift */,
 			);
 			path = macOS;
 			sourceTree = "<group>";
@@ -93,6 +120,7 @@
 				25F288AA43BECA6DB49F959D /* Assets.xcassets */,
 				D97F73D7098B80EA5E540490 /* ClearBoard.entitlements */,
 				59557F1584AEED6DD5F78968 /* Info.plist */,
+				EFE04682C2FC70443B2CA9D3 /* iPadOS-Info.plist */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -109,6 +137,7 @@
 		D236213F5896A8CCBE647906 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				3CB157B0D9A89304B75E737E /* iPadOS */,
 				9DAE8C958130AC0D4742AAA9 /* macOS */,
 			);
 			path = Views;
@@ -117,7 +146,8 @@
 		F720B267975975EA69883CA6 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				3A4584F7B4543E378B3966F3 /* ClearBoard.app */,
+				DB171AECB5256A551672D452 /* ClearBoard (iPad).app */,
+				28813FCE54145D8281820292 /* ClearBoard (macOS).app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -132,22 +162,40 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		3410F328D35221D24B3C1573 /* ClearBoard */ = {
+		18596F9010FDE7D6355EE3AF /* ClearBoard (iPad) */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 7DB47600D65A777C6AFB7B8D /* Build configuration list for PBXNativeTarget "ClearBoard" */;
+			buildConfigurationList = 8FF15C00A55E7CBE25969E57 /* Build configuration list for PBXNativeTarget "ClearBoard (iPad)" */;
 			buildPhases = (
-				4A3A5CB5897B5ED9D456029A /* Sources */,
-				3468D2E549FA0D4962480219 /* Resources */,
+				CCBBDB1A56132C6B237D2BD3 /* Sources */,
+				E52D9B23E2CEB9022D7942D4 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
-			name = ClearBoard;
+			name = "ClearBoard (iPad)";
 			packageProductDependencies = (
 			);
-			productName = ClearBoard;
-			productReference = 3A4584F7B4543E378B3966F3 /* ClearBoard.app */;
+			productName = "ClearBoard (iPad)";
+			productReference = DB171AECB5256A551672D452 /* ClearBoard (iPad).app */;
+			productType = "com.apple.product-type.application";
+		};
+		18710184001A64A3CC5AE9CE /* ClearBoard (macOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2EE152908C53DB75AF543A88 /* Build configuration list for PBXNativeTarget "ClearBoard (macOS)" */;
+			buildPhases = (
+				5616DDBE76CF03D8897F3CC8 /* Sources */,
+				65B0D7C93EE61919D34195CD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "ClearBoard (macOS)";
+			packageProductDependencies = (
+			);
+			productName = "ClearBoard (macOS)";
+			productReference = 28813FCE54145D8281820292 /* ClearBoard (macOS).app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -159,7 +207,11 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1500;
 				TargetAttributes = {
-					3410F328D35221D24B3C1573 = {
+					18596F9010FDE7D6355EE3AF = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					18710184001A64A3CC5AE9CE = {
 						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
@@ -179,34 +231,61 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				3410F328D35221D24B3C1573 /* ClearBoard */,
+				18596F9010FDE7D6355EE3AF /* ClearBoard (iPad) */,
+				18710184001A64A3CC5AE9CE /* ClearBoard (macOS) */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		3468D2E549FA0D4962480219 /* Resources */ = {
+		65B0D7C93EE61919D34195CD /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8BB044AAE4B8FA54F0D20B7A /* Assets.xcassets in Resources */,
+				B2F8315A5FB6BBAA565EFFCA /* Assets.xcassets in Resources */,
+				9231649E32606D320E27F7DC /* iPadOS-Info.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E52D9B23E2CEB9022D7942D4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3990C05321ED74D1779B5AD5 /* Assets.xcassets in Resources */,
+				2EDA15B527B80B664BFC12A3 /* Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		4A3A5CB5897B5ED9D456029A /* Sources */ = {
+		5616DDBE76CF03D8897F3CC8 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				2C5DBE5A0B5D027978C4704B /* ClearBoardApp.swift in Sources */,
-				DA04305F2C492DB1F7472CAF /* DrawingCanvasView.swift in Sources */,
-				ED17132FF295FE9F82F8C94C /* DrawingManager.swift in Sources */,
-				391048F2205035AC5D56A81B /* ExportManager.swift in Sources */,
-				94DBA2FEBACCBB5D8EAE1067 /* HotkeyManager.swift in Sources */,
-				35AE341AF8824DA4E112C884 /* OverlayEngine.swift in Sources */,
-				D8E342A5DA45FF5FC984105A /* SettingsManager.swift in Sources */,
+				1400D35A28613657C42BB14F /* ClearBoardApp.swift in Sources */,
+				52E827ABB8D27A188092C95E /* DrawingCanvasView.swift in Sources */,
+				9903431166079DED899EDB5B /* DrawingManager.swift in Sources */,
+				735F61A7AF6560C5F6B191D9 /* ExportManager.swift in Sources */,
+				D7ACE4A3A68638207FC949B5 /* HotkeyManager.swift in Sources */,
+				67626BD3A39D60D239D21966 /* OverlayEngine.swift in Sources */,
+				7C08B5980D3A08EDED7F8DDD /* PassthroughController.swift in Sources */,
+				BC0BB66AB35A9CB5FA145A93 /* SettingsManager.swift in Sources */,
+				C431329378FA65467E2A65AB /* ToolbarView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CCBBDB1A56132C6B237D2BD3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				518F83FD81B4921E99A7DD11 /* ClearBoardApp.swift in Sources */,
+				B883458F135C9FFBB02B6BA2 /* DrawingCanvasView.swift in Sources */,
+				BE6932E0E0F6F427457D9718 /* DrawingManager.swift in Sources */,
+				EA8DCF235BB55099BE2B7281 /* ExportManager.swift in Sources */,
+				66A2BA6138248018FE07E3B5 /* OverlayEngine.swift in Sources */,
+				0B81C59ADC5ABA63D70B8BF1 /* OverlayView.swift in Sources */,
+				EF2053379D2CB5D1F12C5492 /* SettingsManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -261,41 +340,39 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = macosx;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.9;
 			};
 			name = Release;
 		};
-		60FA5EF1964F066DB9EF7F72 /* Debug */ = {
+		9432369160615B4F5F7D375D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGNING_ALLOWED = NO;
-				CODE_SIGNING_REQUIRED = NO;
-				CODE_SIGN_ENTITLEMENTS = Resources/ClearBoard.entitlements;
-				CODE_SIGN_IDENTITY = "-";
-				COMBINE_HIDPI_IMAGES = YES;
-				ENABLE_HARDENED_RUNTIME = NO;
-				INFOPLIST_FILE = Resources/Info.plist;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = "Resources/iPadOS-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
-					"@executable_path/../Frameworks",
+					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.clearboard.app;
-				SDKROOT = macosx;
+				PRODUCT_BUNDLE_IDENTIFIER = com.clearboard.app.ipad;
+				SDKROOT = iphoneos;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				TARGETED_DEVICE_FAMILY = 2;
 			};
 			name = Debug;
 		};
-		99CCE9FCF21EC980F02ECE1F /* Release */ = {
+		C848202B513AE3B437A8F9ED /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -368,27 +445,78 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.9;
 			};
 			name = Debug;
 		};
+		D7225BD1415C1968FAFE4275 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = "Resources/iPadOS-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.clearboard.app.ipad;
+				SDKROOT = iphoneos;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+		F70E814A09EC192472D54A30 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_ENTITLEMENTS = Resources/ClearBoard.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.clearboard.app;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		7DB47600D65A777C6AFB7B8D /* Build configuration list for PBXNativeTarget "ClearBoard" */ = {
+		2EE152908C53DB75AF543A88 /* Build configuration list for PBXNativeTarget "ClearBoard (macOS)" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				60FA5EF1964F066DB9EF7F72 /* Debug */,
-				99CCE9FCF21EC980F02ECE1F /* Release */,
+				F70E814A09EC192472D54A30 /* Debug */,
+				C848202B513AE3B437A8F9ED /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8FF15C00A55E7CBE25969E57 /* Build configuration list for PBXNativeTarget "ClearBoard (iPad)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9432369160615B4F5F7D375D /* Debug */,
+				D7225BD1415C1968FAFE4275 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

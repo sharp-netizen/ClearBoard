@@ -8,8 +8,10 @@ struct ClearBoardApp: App {
     @Environment(\.scenePhase) private var scenePhase
     
     init() {
+        #if os(macOS)
         // Force initialization of OverlayEngine to create status bar icon immediately
         _ = OverlayEngine.shared
+        #endif
     }
     
     var body: some Scene {
@@ -19,12 +21,14 @@ struct ClearBoardApp: App {
                 .environmentObject(drawingManager)
                 .environmentObject(SettingsManager.shared)
                 .onAppear {
+                    #if os(macOS)
                     // Set app to accessory mode so menu bar icon stays visible
                     NSApp.setActivationPolicy(.accessory)
                     // Close welcome window if open
                     if overlayEngine.isActive {
                         overlayEngine.deactivate()
                     }
+                    #endif
                 }
         }
         .onChange(of: scenePhase) { _, newPhase in

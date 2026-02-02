@@ -30,6 +30,7 @@ final class DrawingCanvasViewWrapper: NSView {
     private let drawingManager = DrawingManager.shared
     private var laserPointer = LaserPointerManager()
     var isPassthroughMode = false
+    var toolbarRect: NSRect?
     
     private var cancellables = Set<AnyCancellable>()
     
@@ -61,10 +62,20 @@ final class DrawingCanvasViewWrapper: NSView {
         cancellables.removeAll()
     }
     
+    private func isInToolbarArea(_ point: NSPoint) -> Bool {
+        guard let rect = toolbarRect else { return false }
+        return NSPointInRect(point, rect)
+    }
+    
     override func mouseDown(with event: NSEvent) {
         guard !isPassthroughMode else { return }
         
         let location = convert(event.locationInWindow, from: nil)
+        
+        // Ignore clicks in toolbar area
+        if isInToolbarArea(location) {
+            return
+        }
         
         if drawingManager.currentTool == .eraser {
             drawingManager.eraseElements(at: location)
@@ -78,6 +89,11 @@ final class DrawingCanvasViewWrapper: NSView {
         guard !isPassthroughMode else { return }
         
         let location = convert(event.locationInWindow, from: nil)
+        
+        // Ignore drags in toolbar area
+        if isInToolbarArea(location) {
+            return
+        }
         
         if drawingManager.currentTool == .eraser {
             drawingManager.eraseElements(at: location)
@@ -95,6 +111,11 @@ final class DrawingCanvasViewWrapper: NSView {
         guard !isPassthroughMode else { return }
         
         let location = convert(event.locationInWindow, from: nil)
+        
+        // Ignore in toolbar area
+        if isInToolbarArea(location) {
+            return
+        }
         
         if drawingManager.currentTool != .eraser && drawingManager.currentTool != .laserPointer {
             drawingManager.continueStroke(to: location)
