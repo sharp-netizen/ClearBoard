@@ -90,10 +90,9 @@ final class OverlayEngine: NSObject, ObservableObject {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         
         if let button = statusItem?.button {
-            button.image = NSImage(named: "scribble.variable")
+            // Use SF Symbol for reliable icon
+            button.image = NSImage(systemSymbolName: "scribble", accessibilityDescription: "ClearBoard")
             button.image?.size = NSSize(width: 18, height: 18)
-            button.action = #selector(statusBarClicked)
-            button.target = self
             
             // Create menu
             let menu = NSMenu()
