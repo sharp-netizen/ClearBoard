@@ -1,5 +1,6 @@
 import SwiftUI
 import Combine
+import CoreGraphics
 
 // MARK: - Overlay Engine (Platform-Agnostic Protocol)
 protocol OverlayEngineProtocol: AnyObject {
@@ -79,7 +80,7 @@ final class OverlayEngine: NSObject, ObservableObject {
             overlayWindow?.alphaValue = 0.05
             overlayWindow?.orderBack(nil)
         } else {
-            overlayWindow?.level = .screenSaver
+            overlayWindow?.level = NSWindow.Level(rawValue: Int(CGShieldingWindowLevel()))
             overlayWindow?.alphaValue = 1.0
             overlayWindow?.orderFrontRegardless()
         }
@@ -116,8 +117,8 @@ final class OverlayEngine: NSObject, ObservableObject {
         window.isOpaque = false
         window.backgroundColor = .clear
         window.hasShadow = false
-        window.level = .screenSaver
-        window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenPrimary]
+        window.level = NSWindow.Level(rawValue: Int(CGShieldingWindowLevel()))  // Highest possible
+        window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenPrimary, .fullScreenAuxiliary]
         window.ignoresMouseEvents = false
         window.sharingType = .none
         
